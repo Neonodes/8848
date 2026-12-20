@@ -2,7 +2,7 @@
 <html lang="sv" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>8848 | High Altitude Holodeck</title>
 
     <!-- Dynamic Favicon (Updated via JS + crisp fallback) -->
@@ -47,14 +47,16 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #060B19;
             color: #F1F5F9;
+            height: 100vh;
+            height: 100dvh;
             overflow: hidden;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .glass-panel {
-            background: rgba(11, 21, 44, 0.66);
+            background: rgba(11, 21, 44, 0.72);
             backdrop-filter: blur(18px);
             -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -62,10 +64,37 @@
         }
 
         .glass-card {
-            background: rgba(15, 28, 57, 0.48);
+            background: rgba(15, 28, 57, 0.54);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        @media (max-width: 767px) {
+            .glass-panel {
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+            }
+            .glass-card {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+        }
+
+        .safe-top {
+            padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+        }
+
+        .safe-bottom {
+            padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        }
+
+        .mobile-scroll-x {
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .mobile-scroll-x::-webkit-scrollbar {
+            display: none;
         }
 
         @keyframes orbitSlow {
@@ -97,8 +126,8 @@
         input[type="range"].holo-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
             background: #38BDF8;
             border: 2px solid #060B19;
@@ -112,8 +141,8 @@
         }
 
         input[type="range"].holo-slider::-moz-range-thumb {
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
             border-radius: 50%;
             background: #38BDF8;
             border: 2px solid #060B19;
@@ -127,20 +156,20 @@
         }
     </style>
 </head>
-<body class="relative w-screen h-screen bg-[#060B19] text-slate-100 selection:bg-sky-500 selection:text-white">
+<body class="relative w-screen bg-[#060B19] text-slate-100 selection:bg-sky-500 selection:text-white">
 
     <!-- Full-screen Interactive 3D Holodeck Canvas -->
-    <canvas id="holodeckCanvas" class="fixed inset-0 w-full h-full z-0 cursor-grab active:cursor-grabbing"></canvas>
+    <canvas id="holodeckCanvas" class="fixed inset-0 w-full h-full z-0 cursor-grab active:cursor-grabbing touch-none"></canvas>
 
     <!-- Subtle Vignette for Readability & Depth -->
     <div class="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_center,transparent_40%,rgba(6,11,25,0.65)_100%)]"></div>
 
     <!-- Header Navigation -->
-    <header class="fixed top-0 left-0 right-0 z-30 px-3 sm:px-6 py-3 sm:py-4 pointer-events-none">
-        <div class="max-w-7xl mx-auto flex items-center justify-between glass-panel rounded-2xl px-3 sm:px-5 py-2.5 pointer-events-auto">
+    <header class="fixed top-0 left-0 right-0 z-30 px-2.5 sm:px-6 safe-top pb-2 sm:pb-4 pointer-events-none">
+        <div class="max-w-7xl mx-auto flex items-center justify-between glass-panel rounded-2xl px-2.5 sm:px-5 py-2 sm:py-2.5 pointer-events-auto">
 
             <!-- Redesigned Dynamic Twin-Ridge SVG Logo -->
-            <a href="#" class="flex items-center gap-3 group shrink-0">
+            <a href="#" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
                 <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0B1B36] to-slate-950 border border-sky-400/35 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.22)] group-hover:border-teal-300/70 group-hover:shadow-[0_0_30px_rgba(45,212,191,0.38)] transition-all duration-300 overflow-hidden">
                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(45,212,191,0.22),transparent_60%)]"></div>
                     <svg class="w-8 h-8 sm:w-9 sm:h-9 relative z-10" viewBox="0 0 48 48" fill="none">
@@ -213,13 +242,13 @@
     </header>
 
     <!-- Light, Spacious Hero Typography Overlaid Above Holodeck -->
-    <div class="fixed top-24 sm:top-28 left-0 right-0 z-10 px-4 sm:px-8 pointer-events-none">
+    <div class="fixed top-20 sm:top-28 left-0 right-0 z-10 px-4 sm:px-8 pointer-events-none">
         <div class="max-w-7xl mx-auto flex flex-col items-start">
-            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white/95 drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)] leading-tight">
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white/95 drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)] leading-tight">
                 <span data-i18n="hero_title1">Nå Nya Höjder</span>
                 <span class="bg-gradient-to-r from-sky-400 via-indigo-200 to-teal-300 bg-clip-text text-transparent block sm:inline" data-i18n="hero_title2">Med precision</span>
             </h1>
-            <p class="mt-2.5 text-xs sm:text-sm text-slate-300/85 max-w-md font-light drop-shadow-[0_1px_10px_rgba(0,0,0,0.8)]" data-i18n="hero_hint">
+            <p class="mt-1.5 sm:mt-2.5 text-[11px] sm:text-sm text-slate-300/85 max-w-xs sm:max-w-md font-light drop-shadow-[0_1px_10px_rgba(0,0,0,0.8)] leading-snug" data-i18n="hero_hint">
                 Dra för att rotera terrängen, skrolla för att zooma, eller klicka på berget för en spatial Lidar-skanning.
             </p>
         </div>
@@ -242,13 +271,13 @@
     </div>
 
     <!-- Floating Telemetry & Atmosphere Control Dock (Bottom) -->
-    <div class="fixed bottom-4 left-3 right-3 sm:left-6 sm:right-6 z-20 pointer-events-none flex justify-center">
-        <div class="w-full max-w-5xl glass-panel rounded-2xl sm:rounded-3xl p-3 sm:p-4 pointer-events-auto border border-white/10">
+    <div class="fixed bottom-0 left-0 right-0 z-20 px-2.5 sm:px-6 safe-bottom pointer-events-none flex justify-center">
+        <div class="w-full max-w-5xl glass-panel rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 pointer-events-auto border border-white/10">
 
             <!-- Mobile Theme Strip -->
-            <div class="flex xl:hidden items-center justify-between gap-1 mb-3 pb-2.5 border-b border-white/10 overflow-x-auto">
+            <div class="flex xl:hidden items-center justify-between gap-1 mb-2 sm:mb-3 pb-2 sm:pb-2.5 border-b border-white/10 overflow-x-auto mobile-scroll-x">
                 <span class="text-[10px] font-mono text-slate-400 uppercase mr-1 shrink-0" data-i18n="mob_theme">Atmosfär:</span>
-                <div class="flex items-center gap-1">
+                <div class="flex items-center gap-1 shrink-0">
                     <button onclick="setThemeMode('auto', true)" data-theme-mob="auto" class="px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer" data-i18n="theme_auto">Auto</button>
                     <button onclick="setThemeMode('dawn', true)" data-theme-mob="dawn" class="px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer" data-i18n="theme_dawn">Gryning</button>
                     <button onclick="setThemeMode('summer', true)" data-theme-mob="summer" class="px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer" data-i18n="theme_summer">Sommar</button>
@@ -258,53 +287,53 @@
             </div>
 
             <!-- Telemetry Metrics Grid -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5 mb-3">
-                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
-                    <div>
-                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_pressure">Lufttryck</div>
-                        <div id="telPressure" class="text-sm sm:text-base font-bold font-mono text-sky-300">337 hPa</div>
+            <div class="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-2.5 mb-2.5 sm:mb-3">
+                <div class="glass-card rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between">
+                    <div class="min-w-0">
+                        <div class="text-[8px] sm:text-[10px] font-mono text-slate-400 uppercase truncate" data-i18n="tel_pressure">Lufttryck</div>
+                        <div id="telPressure" class="text-xs sm:text-base font-bold font-mono text-sky-300">337 hPa</div>
                     </div>
-                    <i class="fa-solid fa-gauge-high text-sky-400/60 text-sm"></i>
+                    <i class="fa-solid fa-gauge-high text-sky-400/60 text-xs sm:text-sm hidden sm:inline"></i>
                 </div>
-                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
-                    <div>
-                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_oxygen">Syrenivå</div>
-                        <div id="telOxygen" class="text-sm sm:text-base font-bold font-mono text-teal-300">33%</div>
+                <div class="glass-card rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between">
+                    <div class="min-w-0">
+                        <div class="text-[8px] sm:text-[10px] font-mono text-slate-400 uppercase truncate" data-i18n="tel_oxygen">Syrenivå</div>
+                        <div id="telOxygen" class="text-xs sm:text-base font-bold font-mono text-teal-300">33%</div>
                     </div>
-                    <i class="fa-solid fa-lungs text-teal-400/60 text-sm"></i>
+                    <i class="fa-solid fa-lungs text-teal-400/60 text-xs sm:text-sm hidden sm:inline"></i>
                 </div>
-                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
-                    <div>
-                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_temp">Kylfaktor</div>
-                        <div id="telTemp" class="text-sm sm:text-base font-bold font-mono text-indigo-200">-56.8°C</div>
+                <div class="glass-card rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between">
+                    <div class="min-w-0">
+                        <div class="text-[8px] sm:text-[10px] font-mono text-slate-400 uppercase truncate" data-i18n="tel_temp">Kylfaktor</div>
+                        <div id="telTemp" class="text-xs sm:text-base font-bold font-mono text-indigo-200">-56.8°C</div>
                     </div>
-                    <i class="fa-solid fa-temperature-low text-indigo-300/60 text-sm"></i>
+                    <i class="fa-solid fa-temperature-low text-indigo-300/60 text-xs sm:text-sm hidden sm:inline"></i>
                 </div>
-                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
-                    <div>
-                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_gusts">Byvindar</div>
-                        <div id="telGusts" class="text-sm sm:text-base font-bold font-mono text-amber-300">68 km/h</div>
+                <div class="glass-card rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between">
+                    <div class="min-w-0">
+                        <div class="text-[8px] sm:text-[10px] font-mono text-slate-400 uppercase truncate" data-i18n="tel_gusts">Byvindar</div>
+                        <div id="telGusts" class="text-xs sm:text-base font-bold font-mono text-amber-300">68 km/h</div>
                     </div>
-                    <i class="fa-solid fa-wind text-amber-400/60 text-sm"></i>
+                    <i class="fa-solid fa-wind text-amber-400/60 text-xs sm:text-sm hidden sm:inline"></i>
                 </div>
-                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
-                    <div>
-                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_visibility">Sikt</div>
-                        <div id="telVisibility" class="text-sm sm:text-base font-bold font-mono text-cyan-200">19.4 km</div>
+                <div class="glass-card rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between">
+                    <div class="min-w-0">
+                        <div class="text-[8px] sm:text-[10px] font-mono text-slate-400 uppercase truncate" data-i18n="tel_visibility">Sikt</div>
+                        <div id="telVisibility" class="text-xs sm:text-base font-bold font-mono text-cyan-200">19.4 km</div>
                     </div>
-                    <i class="fa-solid fa-eye text-cyan-300/60 text-sm"></i>
+                    <i class="fa-solid fa-eye text-cyan-300/60 text-xs sm:text-sm hidden sm:inline"></i>
                 </div>
-                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
-                    <div>
-                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_lidar_drift">Lidar-drift</div>
-                        <div id="telLidarDrift" class="text-sm sm:text-base font-bold font-mono text-emerald-300">±1.4 m</div>
+                <div class="glass-card rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex items-center justify-between">
+                    <div class="min-w-0">
+                        <div class="text-[8px] sm:text-[10px] font-mono text-slate-400 uppercase truncate" data-i18n="tel_lidar_drift">Lidar-drift</div>
+                        <div id="telLidarDrift" class="text-xs sm:text-base font-bold font-mono text-emerald-300">±1.4 m</div>
                     </div>
-                    <i class="fa-solid fa-wave-square text-emerald-400/60 text-sm"></i>
+                    <i class="fa-solid fa-wave-square text-emerald-400/60 text-xs sm:text-sm hidden sm:inline"></i>
                 </div>
             </div>
 
             <!-- Interactive Sliders & Mode Toggles -->
-            <div class="flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-5">
+            <div class="flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-5">
                 <div class="flex-1">
                     <div class="flex items-center justify-between text-[10px] sm:text-xs font-mono mb-1">
                         <span class="text-slate-300" data-i18n="ctrl_altitude">Simulerad höjd</span>
@@ -338,8 +367,8 @@
     </div>
 
     <!-- CONTACT POPUP MODAL -->
-    <div id="contactModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 selectable" onclick="handleBackdropClick(event, 'contactModal')">
-        <div class="glass-panel w-full max-w-xl rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl relative transform scale-95 transition-all duration-300" id="contactModalCard">
+    <div id="contactModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 selectable overflow-y-auto" onclick="handleBackdropClick(event, 'contactModal')">
+        <div class="glass-panel w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-3xl p-5 sm:p-8 border border-slate-700/80 shadow-2xl relative transform scale-95 transition-all duration-300 my-auto" id="contactModalCard">
             <button onclick="closeModal('contactModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl w-8 h-8 rounded-full bg-slate-800/80 flex items-center justify-center border border-slate-700 transition-colors cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -387,7 +416,7 @@
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed bottom-40 sm:bottom-36 right-4 sm:right-6 z-40 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-44 sm:bottom-36 right-3 sm:right-6 z-40 flex flex-col gap-2 pointer-events-none" style="margin-bottom: env(safe-area-inset-bottom, 0px);"></div>
 
     <script>
         /* =========================================================
@@ -1109,7 +1138,9 @@
         function toggleAudio() {
             try {
                 if (!audioCtx) initAudio();
-                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
 
                 audioEnabled = !audioEnabled;
                 const btn = document.getElementById('btnAudio');
@@ -1225,7 +1256,7 @@
         let pitch = 0.42;
         let zoom = 1.0;
         let autoOrbit = true;
-        const AUTO_ORBIT_SPEED = 0.00085; // Slower, majestic rotation
+        const AUTO_ORBIT_SPEED = 0.00085;
         let projectionMode = 'wireframe';
 
         let lidarActive = false;
@@ -1377,7 +1408,9 @@
             cachedBgGrad = bgGrad;
 
             const cx = width * 0.5;
-            const cy = height * 0.52;
+            const isPortrait = height > width;
+            const isShort = height < 720;
+            const cy = height * (isPortrait ? (isShort ? 0.57 : 0.55) : (isShort ? 0.54 : 0.52));
             const glowGrad = ctx.createRadialGradient(cx, cy - 40, 20, cx, cy, Math.max(width, height) * 0.55);
             glowGrad.addColorStop(0, theme.glow);
             glowGrad.addColorStop(1, 'transparent');
@@ -1421,11 +1454,13 @@
             ctx.fillRect(0, 0, width, height);
 
             const cx = width * 0.5;
-            const cy = height * 0.52;
+            const isPortrait = height > width;
+            const isShort = height < 720;
+            const cy = height * (isPortrait ? (isShort ? 0.57 : 0.55) : (isShort ? 0.54 : 0.52));
             ctx.fillStyle = cachedGlowGrad;
             ctx.fillRect(0, 0, width, height);
 
-            const fov = Math.min(width, height) * 1.15;
+            const fov = Math.min(width, height) * (isPortrait ? 1.02 : 1.15);
             const cosY = Math.cos(yaw);
             const sinY = Math.sin(yaw);
             const cosP = Math.cos(pitch);
@@ -1529,7 +1564,7 @@
                 ctx.fill(scanPath);
             }
 
-            // Summit Beacon with Locked Altitude Readout (zero wind sway)
+            // Summit Beacon with Locked Altitude Readout (no wind sway)
             const peakP = project3D(maxPeak.x, maxPeak.y * elevScale, maxPeak.z, cosY, sinY, cosP, sinP, fov, cx, cy, 0, peakProj);
             if (peakP) {
                 const bx = peakP.x;
@@ -1599,6 +1634,12 @@
                 }
             }
         });
+
+        window.addEventListener('touchstart', () => {
+            if (audioCtx && audioEnabled && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }, { passive: true });
 
         /* =========================================================
            7. MODAL & CONTACT FORM HANDLER
