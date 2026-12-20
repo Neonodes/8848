@@ -1466,7 +1466,6 @@
             const cosP = Math.cos(pitch);
             const sinP = Math.sin(pitch);
 
-            const swayX = Math.sin(time * (1.1 + windKmh * 0.045)) * liveTelemetry.shearFactor * 0.055;
             const altRatio = simAltitude / 8848;
             const elevScale = 0.35 + altRatio * 1.3;
 
@@ -1487,14 +1486,14 @@
             }
             ctx.stroke();
 
-            // Project Terrain Vertices
+            // Project Terrain Vertices (zero wind sway)
             for (let r = 0; r < GRID_SIZE; r++) {
                 const gridRow = heightGrid[r];
                 const projRow = projGrid[r];
                 for (let c = 0; c < GRID_SIZE; c++) {
                     const v = gridRow[c];
                     const cell = projRow[c];
-                    cell.p = project3D(v.x, v.y * elevScale, v.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX, cell.p);
+                    cell.p = project3D(v.x, v.y * elevScale, v.z, cosY, sinY, cosP, sinP, fov, cx, cy, 0, cell.p);
                     cell.hNorm = v.hNorm;
                 }
             }
@@ -1607,7 +1606,7 @@
                 if (pt.x > SPAN * 1.6) pt.x = -SPAN * 1.6;
                 if (pt.y > 2.2) pt.y = -0.1;
                 if (pt.y < -0.1) pt.y = 2.2;
-                const p = project3D(pt.x, pt.y, pt.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX * 0.6, ptProj);
+                const p = project3D(pt.x, pt.y, pt.z, cosY, sinY, cosP, sinP, fov, cx, cy, 0, ptProj);
                 if (p) {
                     const r = pt.size * Math.min(1.4, p.scale * 0.003);
                     particlePath.moveTo(p.x + r, p.y);
