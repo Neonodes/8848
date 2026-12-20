@@ -567,6 +567,9 @@
         };
 
         let currentThemeMode = 'auto';
+        let cachedThemeKey = '';
+        let cachedBgGrad = null;
+        let cachedGlowGrad = null;
 
         function resolveActiveTheme() {
             if (currentThemeMode !== 'auto') return THEME_PALETTES[currentThemeMode] || THEME_PALETTES.aurora;
@@ -592,6 +595,7 @@
                     ? 'px-2 py-1 rounded-lg text-[10px] font-mono bg-sky-500/20 text-sky-300 border border-sky-400/30 cursor-pointer'
                     : 'px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer';
             });
+            cachedThemeKey = '';
             const active = resolveActiveTheme();
             updateDynamicFavicon(active.accent, '#FEF08A');
             if (notify) {
@@ -620,6 +624,23 @@
             turbulence: 0.3,
             arpTempoMs: 760
         };
+
+        const domCache = {
+            valAltitude: document.getElementById('valAltitude'),
+            hudAltitudeValue: document.getElementById('hudAltitudeValue'),
+            valWind: document.getElementById('valWind'),
+            telPressure: document.getElementById('telPressure'),
+            telOxygen: document.getElementById('telOxygen'),
+            telTemp: document.getElementById('telTemp'),
+            telGusts: document.getElementById('telGusts'),
+            telVisibility: document.getElementById('telVisibility'),
+            telLidarDrift: document.getElementById('telLidarDrift'),
+            lidarStatusPill: document.getElementById('lidarStatusPill')
+        };
+
+        function setTextIfChanged(el, nextText) {
+            if (el && el.textContent !== nextText) el.textContent = nextText;
+        }
 
         const sliderAlt = document.getElementById('sliderAltitude');
         const sliderWind = document.getElementById('sliderWind');
@@ -667,17 +688,15 @@
             const locale = currentLang === 'sv' ? 'sv-SE' : 'en-US';
             const formattedAlt = `${h.toLocaleString(locale)} m`;
 
-            document.getElementById('valAltitude').textContent = formattedAlt;
-            const hudAlt = document.getElementById('hudAltitudeValue');
-            if (hudAlt) hudAlt.textContent = formattedAlt;
-
-            document.getElementById('valWind').textContent = `${w} km/h`;
-            document.getElementById('telPressure').textContent = `${pressure} hPa`;
-            document.getElementById('telOxygen').textContent = `${oxygenPct}%`;
-            document.getElementById('telTemp').textContent = `${windchillC.toFixed(1)}°C`;
-            document.getElementById('telGusts').textContent = `${gustKmh} km/h`;
-            document.getElementById('telVisibility').textContent = `${visibilityKm.toFixed(1)} km`;
-            document.getElementById('telLidarDrift').textContent = `±${lidarDriftM.toFixed(1)} m`;
+            setTextIfChanged(domCache.valAltitude, formattedAlt);
+            setTextIfChanged(domCache.hudAltitudeValue, formattedAlt);
+            setTextIfChanged(domCache.valWind, `${w} km/h`);
+            setTextIfChanged(domCache.telPressure, `${pressure} hPa`);
+            setTextIfChanged(domCache.telOxygen, `${oxygenPct}%`);
+            setTextIfChanged(domCache.telTemp, `${windchillC.toFixed(1)}°C`);
+            setTextIfChanged(domCache.telGusts, `${gustKmh} km/h`);
+            setTextIfChanged(domCache.telVisibility, `${visibilityKm.toFixed(1)} km`);
+            setTextIfChanged(domCache.telLidarDrift, `±${lidarDriftM.toFixed(1)} m`);
 
             updateAudioParams();
         }
@@ -815,7 +834,7 @@
         }
 
         function playFeltPianoNote(freq, velocity = 0.06, duration = 3.2, pan = 0, when = null) {
-            if (!audioCtx || !pianoFilter) return;
+            if (!audioCtx || !pianoFilter || document.hidden) return;
             const now = when !== null ? when : audioCtx.currentTime;
 
             const fundamental = audioCtx.createOscillator();
@@ -876,7 +895,7 @@
         }
 
         function triggerPianoChordRoll(chord, now) {
-            if (!audioCtx || !audioEnabled) return;
+            if (!audioCtx || !audioEnabled || document.hidden) return;
             chord.pianoChord.forEach((freq, idx) => {
                 const rollOffset = idx * 0.095;
                 const vel = idx === 0 ? 0.068 : 0.044;
@@ -886,7 +905,7 @@
         }
 
         function advanceChordProgression() {
-            if (!audioCtx || !audioEnabled || padBanks.length < 2) return;
+            if (!audioCtx || !audioEnabled || padBanks.length < 2 || document.hidden) return;
             const now = audioCtx.currentTime;
             chordIndex = (chordIndex + 1) % HARMONIC_PROGRESSION.length;
             const nextChord = HARMONIC_PROGRESSION[chordIndex];
@@ -1044,25 +1063,27 @@
 
         function triggerArpStep() {
             if (!audioCtx || !audioEnabled || !pianoFilter) return;
-            const now = audioCtx.currentTime;
-            const chord = HARMONIC_PROGRESSION[chordIndex];
-            const freq = chord.arp[arpStep % chord.arp.length];
+            if (!document.hidden) {
+                const now = audioCtx.currentTime;
+                const chord = HARMONIC_PROGRESSION[chordIndex];
+                const freq = chord.arp[arpStep % chord.arp.length];
 
-            if (bassPulseGain && arpStep % 4 === 0) {
-                bassPulseGain.gain.cancelScheduledValues(now);
-                bassPulseGain.gain.setValueAtTime(0.72, now);
-                bassPulseGain.gain.exponentialRampToValueAtTime(0.98, now + 0.45);
-                bassPulseGain.gain.exponentialRampToValueAtTime(0.78, now + 2.1);
+                if (bassPulseGain && arpStep % 4 === 0) {
+                    bassPulseGain.gain.cancelScheduledValues(now);
+                    bassPulseGain.gain.setValueAtTime(0.72, now);
+                    bassPulseGain.gain.exponentialRampToValueAtTime(0.98, now + 0.45);
+                    bassPulseGain.gain.exponentialRampToValueAtTime(0.78, now + 2.1);
+                }
+
+                if (arpStep % 8 !== 6) {
+                    const jitter = (Math.random() - 0.5) * 0.06;
+                    const velocity = arpStep % 4 === 0 ? 0.072 : 0.045 + Math.random() * 0.015;
+                    const pan = Math.sin(arpStep * 0.65) * 0.55;
+                    playFeltPianoNote(freq, velocity, 3.1, pan, now + Math.max(0, jitter));
+                }
+
+                arpStep += 1;
             }
-
-            if (arpStep % 8 !== 6) {
-                const jitter = (Math.random() - 0.5) * 0.06;
-                const velocity = arpStep % 4 === 0 ? 0.072 : 0.045 + Math.random() * 0.015;
-                const pan = Math.sin(arpStep * 0.65) * 0.55;
-                playFeltPianoNote(freq, velocity, 3.1, pan, now + Math.max(0, jitter));
-            }
-
-            arpStep += 1;
             arpTimer = setTimeout(triggerArpStep, liveTelemetry.arpTempoMs);
         }
 
@@ -1182,18 +1203,20 @@
            6. 3D-PROJECTED MOUNT EVEREST HOLODECK TERRAIN ENGINE
            ========================================================= */
         const canvas = document.getElementById('holodeckCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
 
         let width = window.innerWidth;
         let height = window.innerHeight;
+        const isLowPowerDevice = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || /Mobi|Android/i.test(navigator.userAgent);
 
         function resizeCanvas() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, isLowPowerDevice ? 1.25 : 1.5);
             width = window.innerWidth;
             height = window.innerHeight;
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            cachedThemeKey = '';
         }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
@@ -1202,6 +1225,7 @@
         let pitch = 0.42;
         let zoom = 1.0;
         let autoOrbit = true;
+        const AUTO_ORBIT_SPEED = 0.00085; // Slower, majestic rotation
         let projectionMode = 'wireframe';
 
         let lidarActive = false;
@@ -1238,18 +1262,29 @@
                 const nx = (c / (GRID_SIZE - 1)) * 2 - 1;
                 const h = computeElevation(nx, nz);
                 if (h > maxPeak.y) maxPeak = { x: nx * SPAN, y: h, z: nz * SPAN };
-                row.push({ x: nx * SPAN, y: h, z: nz * SPAN });
+                row.push({ x: nx * SPAN, y: h, z: nz * SPAN, hNorm: 0 });
             }
             heightGrid.push(row);
         }
+        const maxPeakInv = 1 / (maxPeak.y || 1);
+        for (let r = 0; r < GRID_SIZE; r++) {
+            for (let c = 0; c < GRID_SIZE; c++) {
+                heightGrid[r][c].hNorm = Math.min(1, heightGrid[r][c].y * maxPeakInv);
+            }
+        }
 
-        const particles = Array.from({ length: 90 }, () => ({
+        const PARTICLE_COUNT = isLowPowerDevice ? 55 : 90;
+        const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
             x: (Math.random() - 0.5) * SPAN * 3.2,
             y: Math.random() * 2.2 - 0.1,
             z: (Math.random() - 0.5) * SPAN * 3.2,
             speed: 0.4 + Math.random() * 0.9,
             size: 1 + Math.random() * 1.8
         }));
+
+        const projGrid = Array.from({ length: GRID_SIZE }, () =>
+            Array.from({ length: GRID_SIZE }, () => ({ p: null, hNorm: 0 }))
+        );
 
         let isDragging = false;
         let dragMoved = false;
@@ -1308,11 +1343,10 @@
         function triggerLidarScan() {
             lidarActive = true;
             lidarHeight = 0;
-            const pill = document.getElementById('lidarStatusPill');
-            if (pill) pill.classList.remove('opacity-0');
+            if (domCache.lidarStatusPill) domCache.lidarStatusPill.classList.remove('opacity-0');
         }
 
-        function project3D(x, y, z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX) {
+        function project3D(x, y, z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX, out) {
             const wx = x + swayX * y;
             const x1 = wx * cosY - z * sinY;
             const z1 = wx * sinY + z * cosY;
@@ -1324,38 +1358,71 @@
             if (zFinal <= 0.2) return null;
 
             const scale = fov / zFinal;
-            return { x: cx + x1 * scale, y: cy - y2 * scale, z: zFinal, scale };
+            const target = out || { x: 0, y: 0, z: 0, scale: 0 };
+            target.x = cx + x1 * scale;
+            target.y = cy - y2 * scale;
+            target.z = zFinal;
+            target.scale = scale;
+            return target;
         }
 
-        let time = 0;
-
-        function renderHolodeck() {
-            time += 0.016;
-            const theme = resolveActiveTheme();
-
-            if (autoOrbit && !isDragging) yaw += 0.0022;
-
-            if (lidarActive) {
-                lidarHeight += 0.0085;
-                if (lidarHeight > 1.08) {
-                    lidarActive = false;
-                    const pill = document.getElementById('lidarStatusPill');
-                    if (pill) pill.classList.add('opacity-0');
-                }
-            }
+        function ensureGradients(theme) {
+            const key = `${currentThemeMode}|${theme.skyTop}|${width}|${height}`;
+            if (key === cachedThemeKey && cachedBgGrad && cachedGlowGrad) return;
+            cachedThemeKey = key;
 
             const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
             bgGrad.addColorStop(0, theme.skyTop);
             bgGrad.addColorStop(1, theme.skyBottom);
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, width, height);
+            cachedBgGrad = bgGrad;
 
             const cx = width * 0.5;
             const cy = height * 0.52;
             const glowGrad = ctx.createRadialGradient(cx, cy - 40, 20, cx, cy, Math.max(width, height) * 0.55);
             glowGrad.addColorStop(0, theme.glow);
             glowGrad.addColorStop(1, 'transparent');
-            ctx.fillStyle = glowGrad;
+            cachedGlowGrad = glowGrad;
+        }
+
+        let time = 0;
+        let lastFrameTime = 0;
+        let rafId = null;
+        const peakProj = { x: 0, y: 0, z: 0, scale: 0 };
+        const ptProj = { x: 0, y: 0, z: 0, scale: 0 };
+        const floorP1 = { x: 0, y: 0, z: 0, scale: 0 };
+        const floorP2 = { x: 0, y: 0, z: 0, scale: 0 };
+
+        function renderHolodeck(now = performance.now()) {
+            if (document.hidden) {
+                rafId = null;
+                return;
+            }
+
+            const rawDt = lastFrameTime ? (now - lastFrameTime) * 0.001 : 0.016;
+            lastFrameTime = now;
+            const dt = Math.min(0.05, Math.max(0.001, rawDt));
+            const frameScale = dt * 60;
+            time += dt;
+
+            const theme = resolveActiveTheme();
+            ensureGradients(theme);
+
+            if (autoOrbit && !isDragging) yaw += AUTO_ORBIT_SPEED * frameScale;
+
+            if (lidarActive) {
+                lidarHeight += 0.0085 * frameScale;
+                if (lidarHeight > 1.08) {
+                    lidarActive = false;
+                    if (domCache.lidarStatusPill) domCache.lidarStatusPill.classList.add('opacity-0');
+                }
+            }
+
+            ctx.fillStyle = cachedBgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            const cx = width * 0.5;
+            const cy = height * 0.52;
+            ctx.fillStyle = cachedGlowGrad;
             ctx.fillRect(0, 0, width, height);
 
             const fov = Math.min(width, height) * 1.15;
@@ -1376,89 +1443,98 @@
             ctx.beginPath();
             for (let i = 0; i <= floorSteps; i++) {
                 const t = (i / floorSteps) * 2 - 1;
-                const p1 = project3D(t * floorSpan, -0.02, -floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0);
-                const p2 = project3D(t * floorSpan, -0.02, floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0);
+                const p1 = project3D(t * floorSpan, -0.02, -floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0, floorP1);
+                const p2 = project3D(t * floorSpan, -0.02, floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0, floorP2);
                 if (p1 && p2) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); }
-                const p3 = project3D(-floorSpan, -0.02, t * floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0);
-                const p4 = project3D(floorSpan, -0.02, t * floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0);
+                const p3 = project3D(-floorSpan, -0.02, t * floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0, floorP1);
+                const p4 = project3D(floorSpan, -0.02, t * floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0, floorP2);
                 if (p3 && p4) { ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); }
             }
             ctx.stroke();
 
             // Project Terrain Vertices
-            const projGrid = [];
             for (let r = 0; r < GRID_SIZE; r++) {
-                const row = [];
+                const gridRow = heightGrid[r];
+                const projRow = projGrid[r];
                 for (let c = 0; c < GRID_SIZE; c++) {
-                    const v = heightGrid[r][c];
-                    const p = project3D(v.x, v.y * elevScale, v.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX);
-                    row.push({ p, h: v.y });
+                    const v = gridRow[c];
+                    const cell = projRow[c];
+                    cell.p = project3D(v.x, v.y * elevScale, v.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX, cell.p);
+                    cell.hNorm = v.hNorm;
                 }
-                projGrid.push(row);
             }
 
             const pulseWave = (time * 0.42) % 1.1;
             const lidarJitter = lidarActive ? (Math.sin(time * 38) * (liveTelemetry.lidarDriftM * 0.012)) : 0;
 
             if (projectionMode === 'wireframe' || projectionMode === 'hologram') {
-                ctx.lineWidth = projectionMode === 'hologram' ? 1.2 : 1;
+                const pathPrimary = new Path2D();
+                const pathSecondary = new Path2D();
+                const pathHighlight = new Path2D();
+
                 for (let r = 0; r < GRID_SIZE; r++) {
+                    const row = projGrid[r];
+                    const nextRow = r < GRID_SIZE - 1 ? projGrid[r + 1] : null;
                     for (let c = 0; c < GRID_SIZE; c++) {
-                        const curr = projGrid[r][c];
+                        const curr = row[c];
                         if (!curr.p) continue;
 
-                        const hNorm = Math.min(1, curr.h / (maxPeak.y || 1));
-                        let alpha = 0.12 + hNorm * 0.58;
-                        let strokeRGB = hNorm > 0.55 ? theme.meshSecondary : theme.meshPrimary;
+                        const hNorm = curr.hNorm;
+                        const isHighlight =
+                            (lidarActive && Math.abs(hNorm - (lidarHeight + lidarJitter)) < 0.07) ||
+                            (projectionMode === 'hologram' && Math.abs(hNorm - pulseWave) < 0.09);
+                        const targetPath = isHighlight ? pathHighlight : (hNorm > 0.55 ? pathSecondary : pathPrimary);
 
-                        if (lidarActive && Math.abs(hNorm - (lidarHeight + lidarJitter)) < 0.07) {
-                            alpha = 0.98;
-                            strokeRGB = '254, 240, 138';
-                        } else if (projectionMode === 'hologram' && Math.abs(hNorm - pulseWave) < 0.09) {
-                            alpha = 0.95;
-                            strokeRGB = '254, 240, 138';
+                        if (c < GRID_SIZE - 1 && row[c + 1].p) {
+                            targetPath.moveTo(curr.p.x, curr.p.y);
+                            targetPath.lineTo(row[c + 1].p.x, row[c + 1].p.y);
                         }
-
-                        ctx.strokeStyle = `rgba(${strokeRGB}, ${alpha.toFixed(2)})`;
-                        ctx.beginPath();
-                        if (c < GRID_SIZE - 1 && projGrid[r][c + 1].p) {
-                            ctx.moveTo(curr.p.x, curr.p.y);
-                            ctx.lineTo(projGrid[r][c + 1].p.x, projGrid[r][c + 1].p.y);
+                        if (nextRow && nextRow[c].p) {
+                            targetPath.moveTo(curr.p.x, curr.p.y);
+                            targetPath.lineTo(nextRow[c].p.x, nextRow[c].p.y);
                         }
-                        if (r < GRID_SIZE - 1 && projGrid[r + 1][c].p) {
-                            ctx.moveTo(curr.p.x, curr.p.y);
-                            ctx.lineTo(projGrid[r + 1][c].p.x, projGrid[r + 1][c].p.y);
-                        }
-                        ctx.stroke();
                     }
                 }
+
+                ctx.lineWidth = projectionMode === 'hologram' ? 1.15 : 1;
+                ctx.strokeStyle = `rgba(${theme.meshPrimary}, 0.36)`;
+                ctx.stroke(pathPrimary);
+                ctx.strokeStyle = `rgba(${theme.meshSecondary}, 0.62)`;
+                ctx.stroke(pathSecondary);
+                ctx.lineWidth = 1.4;
+                ctx.strokeStyle = 'rgba(254, 240, 138, 0.96)';
+                ctx.stroke(pathHighlight);
             } else {
+                const dotPath = new Path2D();
+                const scanPath = new Path2D();
                 for (let r = 0; r < GRID_SIZE; r++) {
+                    const row = projGrid[r];
                     for (let c = 0; c < GRID_SIZE; c++) {
-                        const curr = projGrid[r][c];
+                        const curr = row[c];
                         if (!curr.p) continue;
-                        const hNorm = Math.min(1, curr.h / (maxPeak.y || 1));
+                        const hNorm = curr.hNorm;
                         const contourBand = (hNorm * 14) % 1;
                         if (contourBand < 0.22 || hNorm > 0.85) {
                             const isScan = lidarActive && Math.abs(hNorm - lidarHeight) < 0.07;
-                            ctx.fillStyle = isScan
-                                ? theme.scanColor
-                                : `rgba(${hNorm > 0.5 ? theme.meshSecondary : theme.meshPrimary}, ${(0.28 + hNorm * 0.65).toFixed(2)})`;
                             const rad = isScan ? 2.6 : 1.1 + hNorm * 1.4;
-                            ctx.beginPath();
-                            ctx.arc(curr.p.x, curr.p.y, rad, 0, Math.PI * 2);
-                            ctx.fill();
+                            const target = isScan ? scanPath : dotPath;
+                            target.moveTo(curr.p.x + rad, curr.p.y);
+                            target.arc(curr.p.x, curr.p.y, rad, 0, Math.PI * 2);
                         }
                     }
                 }
+                ctx.fillStyle = `rgba(${theme.meshSecondary}, 0.72)`;
+                ctx.fill(dotPath);
+                ctx.fillStyle = theme.scanColor;
+                ctx.fill(scanPath);
             }
 
-            // Summit Beacon with Dynamic Altitude Readout & Wind Sway
-            const peakP = project3D(maxPeak.x, maxPeak.y * elevScale, maxPeak.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX);
+            // Summit Beacon with Locked Altitude Readout (zero wind sway)
+            const peakP = project3D(maxPeak.x, maxPeak.y * elevScale, maxPeak.z, cosY, sinY, cosP, sinP, fov, cx, cy, 0, peakProj);
             if (peakP) {
-                const beaconSwayX = Math.sin(time * (2.2 + windKmh * 0.05)) * (4 + liveTelemetry.shearFactor * 16);
-                const bx = peakP.x + beaconSwayX;
+                const bx = peakP.x;
                 const pulse = 1 + Math.sin(time * 4.5) * 0.35;
+
                 ctx.strokeStyle = theme.beacon;
                 ctx.lineWidth = 1.5;
                 ctx.globalAlpha = 0.55;
@@ -1468,17 +1544,14 @@
                 ctx.globalAlpha = 1;
 
                 ctx.fillStyle = theme.beacon;
-                ctx.shadowColor = theme.beacon;
-                ctx.shadowBlur = 18;
                 ctx.beginPath();
-                ctx.arc(bx, peakP.y, 4, 0, Math.PI * 2);
+                ctx.arc(bx, peakP.y, 4.2, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.shadowBlur = 0;
 
                 ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
                 ctx.lineWidth = 1;
                 ctx.beginPath();
-                ctx.moveTo(peakP.x, peakP.y - 6);
+                ctx.moveTo(bx, peakP.y - 6);
                 ctx.lineTo(bx, peakP.y - 34);
                 ctx.stroke();
 
@@ -1490,24 +1563,42 @@
 
             // Wind-driven 3D Atmospheric Particles with Gust Turbulence
             const windSpeedFactor = 0.004 + (windKmh / 160) * 0.065;
-            ctx.fillStyle = theme.particleColor;
-            particles.forEach((pt, idx) => {
+            const particlePath = new Path2D();
+            for (let idx = 0; idx < particles.length; idx++) {
+                const pt = particles[idx];
                 const gustWave = Math.sin(time * 2.8 + idx) * liveTelemetry.turbulence * 0.012;
-                pt.x += windSpeedFactor * pt.speed + gustWave;
-                pt.y += Math.cos(time * 1.9 + idx * 0.7) * liveTelemetry.turbulence * 0.0045;
+                pt.x += (windSpeedFactor * pt.speed + gustWave) * frameScale;
+                pt.y += Math.cos(time * 1.9 + idx * 0.7) * liveTelemetry.turbulence * 0.0045 * frameScale;
                 if (pt.x > SPAN * 1.6) pt.x = -SPAN * 1.6;
                 if (pt.y > 2.2) pt.y = -0.1;
                 if (pt.y < -0.1) pt.y = 2.2;
-                const p = project3D(pt.x, pt.y, pt.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX * 0.6);
+                const p = project3D(pt.x, pt.y, pt.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX * 0.6, ptProj);
                 if (p) {
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, pt.size * Math.min(1.4, p.scale * 0.003), 0, Math.PI * 2);
-                    ctx.fill();
+                    const r = pt.size * Math.min(1.4, p.scale * 0.003);
+                    particlePath.moveTo(p.x + r, p.y);
+                    particlePath.arc(p.x, p.y, r, 0, Math.PI * 2);
                 }
-            });
+            }
+            ctx.fillStyle = theme.particleColor;
+            ctx.fill(particlePath);
 
-            requestAnimationFrame(renderHolodeck);
+            rafId = requestAnimationFrame(renderHolodeck);
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                if (audioCtx && audioEnabled && audioCtx.state === 'running') {
+                    audioCtx.suspend().catch(() => {});
+                }
+            } else {
+                lastFrameTime = performance.now();
+                if (!rafId) rafId = requestAnimationFrame(renderHolodeck);
+                if (audioCtx && audioEnabled && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            }
+        });
 
         /* =========================================================
            7. MODAL & CONTACT FORM HANDLER
@@ -1625,7 +1716,8 @@
             setProjectionMode('wireframe');
             setLanguage(currentLang);
             syncTelemetry();
-            renderHolodeck();
+            lastFrameTime = performance.now();
+            rafId = requestAnimationFrame(renderHolodeck);
         });
     </script>
 </body>
