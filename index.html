@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="sv" class="dark scroll-smooth">
+<html lang="sv" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>8848 | High Altitude Digital Experience</title>
-    
+    <title>8848 | High Altitude Holodeck</title>
+
     <!-- Dynamic Favicon (Updated via JS + crisp fallback) -->
     <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='1' x2='1' y2='0'><stop offset='0%25' stop-color='%230284c7'/><stop offset='55%25' stop-color='%2338bdf8'/><stop offset='100%25' stop-color='%232dd4bf'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='%23071124'/><circle cx='16' cy='16' r='11.5' fill='none' stroke='%2338bdf8' stroke-opacity='0.28' stroke-width='1.5' stroke-dasharray='4 3'/><path d='M5 23 L13.5 9.5 L18 16.5 L21.5 11.5 L27 23 Z' fill='url(%23g)'/><circle cx='21.5' cy='11.5' r='2.3' fill='%23fef08a'/></svg>">
-    
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
@@ -15,8 +15,8 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -32,7 +32,9 @@
                             800: '#0B152C',
                             700: '#142244',
                             600: '#1E325C',
-                            accent: '#38BDF8'
+                            accent: '#38BDF8',
+                            teal: '#2DD4BF',
+                            beacon: '#FEF08A'
                         }
                     }
                 }
@@ -45,58 +47,25 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #060B19;
             color: #F1F5F9;
-            overflow-x: hidden;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
         }
 
         .glass-panel {
-            background: rgba(11, 21, 44, 0.68);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(11, 21, 44, 0.66);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
         }
 
         .glass-card {
-            background: rgba(15, 28, 57, 0.45);
+            background: rgba(15, 28, 57, 0.48);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-
-        .binoculars-active {
-            cursor: crosshair;
-        }
-
-        #binocularsOverlay {
-            pointer-events: none;
-            position: fixed;
-            inset: 0;
-            z-index: 40;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            background: radial-gradient(circle 180px at var(--mouse-x, 50%) var(--mouse-y, 50%), transparent 99%, rgba(3, 7, 18, 0.96) 100%);
-        }
-
-        .binoculars-active #binocularsOverlay {
-            opacity: 1;
-        }
-
-        .easter-egg-target {
-            position: absolute;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            z-index: 20;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .binoculars-active .easter-egg-target {
-            opacity: 1;
-            pointer-events: auto;
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
         }
 
         @keyframes orbitSlow {
@@ -113,38 +82,68 @@
             animation-duration: 6s;
         }
 
-        ::-webkit-scrollbar {
-            width: 8px;
+        /* Custom futuristic range sliders */
+        input[type="range"].holo-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.22);
+            outline: none;
+            cursor: pointer;
         }
-        ::-webkit-scrollbar-track {
-            background: #060B19;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1E325C;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
+
+        input[type="range"].holo-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
             background: #38BDF8;
+            border: 2px solid #060B19;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"].holo-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #2DD4BF;
+        }
+
+        input[type="range"].holo-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #38BDF8;
+            border: 2px solid #060B19;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+            cursor: pointer;
+        }
+
+        .selectable {
+            user-select: text;
+            -webkit-user-select: text;
         }
     </style>
 </head>
-<body class="relative min-h-screen text-slate-100 selection:bg-sky-500 selection:text-white">
+<body class="relative w-screen h-screen bg-[#060B19] text-slate-100 selection:bg-sky-500 selection:text-white">
 
-    <!-- Interactive Canvas Background -->
-    <canvas id="bgCanvas" class="fixed inset-0 w-full h-full z-0 pointer-events-auto"></canvas>
+    <!-- Full-screen Interactive 3D Holodeck Canvas -->
+    <canvas id="holodeckCanvas" class="fixed inset-0 w-full h-full z-0 cursor-grab active:cursor-grabbing"></canvas>
 
-    <!-- Binoculars Spotlight Overlay -->
-    <div id="binocularsOverlay"></div>
+    <!-- Subtle Vignette for Readability & Depth -->
+    <div class="fixed inset-0 z-[1] pointer-events-none bg-[radial-gradient(circle_at_center,transparent_40%,rgba(6,11,25,0.65)_100%)]"></div>
 
     <!-- Header Navigation -->
-    <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-4 transition-all duration-300">
-        <div class="max-w-7xl mx-auto flex items-center justify-between glass-panel rounded-2xl px-4 sm:px-6 py-3">
-            
-            <!-- Redesigned Dynamic Logo -->
-            <a href="#" class="flex items-center gap-3.5 group">
-                <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0B1B36] to-slate-950 border border-sky-400/35 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.22)] group-hover:border-teal-300/70 group-hover:shadow-[0_0_30px_rgba(45,212,191,0.38)] transition-all duration-300 overflow-hidden">
+    <header class="fixed top-0 left-0 right-0 z-30 px-3 sm:px-6 py-3 sm:py-4 pointer-events-none">
+        <div class="max-w-7xl mx-auto flex items-center justify-between glass-panel rounded-2xl px-3 sm:px-5 py-2.5 pointer-events-auto">
+
+            <!-- Redesigned Dynamic Twin-Ridge SVG Logo -->
+            <a href="#" class="flex items-center gap-3 group shrink-0">
+                <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-[#0B1B36] to-slate-950 border border-sky-400/35 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.22)] group-hover:border-teal-300/70 group-hover:shadow-[0_0_30px_rgba(45,212,191,0.38)] transition-all duration-300 overflow-hidden">
                     <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(45,212,191,0.22),transparent_60%)]"></div>
-                    <svg class="w-10 h-10 relative z-10" viewBox="0 0 48 48" fill="none">
+                    <svg class="w-8 h-8 sm:w-9 sm:h-9 relative z-10" viewBox="0 0 48 48" fill="none">
                         <defs>
                             <linearGradient id="peakGradMain" x1="8" y1="36" x2="40" y2="12" gradientUnits="userSpaceOnUse">
                                 <stop offset="0%" stop-color="#0284C7"/>
@@ -156,33 +155,27 @@
                                 <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.15"/>
                             </linearGradient>
                         </defs>
-                        <!-- Rotating altitude telemetry ring -->
                         <g class="logo-orbit">
                             <circle cx="24" cy="24" r="18.5" stroke="#38BDF8" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="5 4"/>
                             <circle cx="24" cy="5.5" r="1.8" fill="#2DD4BF"/>
                         </g>
-                        <!-- Dynamic twin-ridge peak -->
                         <path d="M9 34 L20.5 14.5 L26 23.5 L31 16.5 L39 34 Z" fill="url(#peakGradMain)" class="group-hover:brightness-110 transition-all"/>
-                        <!-- Crisp sunlit ridge facet -->
                         <path d="M20.5 14.5 L26 23.5 L21.5 34 L9 34 Z" fill="url(#ridgeHighlight)" opacity="0.35"/>
-                        <!-- Horizon contour wave -->
                         <path d="M11 37.5 Q17.5 35.2 24 37.5 T37 37.5" stroke="#7DD3FC" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
-                        <!-- Summit beacon -->
                         <circle cx="31" cy="16.5" r="2.6" fill="#FEF08A" class="group-hover:scale-125 origin-center transition-transform"/>
                     </svg>
                 </div>
                 <div class="flex flex-col">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-white via-sky-100 to-teal-300 bg-clip-text text-transparent group-hover:from-teal-200 group-hover:to-white transition-all">8848</span>
-                        <span class="w-2 h-2 rounded-full bg-teal-400 shadow-[0_0_10px_#2DD4BF]"></span>
+                        <span class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-r from-white via-sky-100 to-teal-300 bg-clip-text text-transparent">8848</span>
+                        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-teal-400 shadow-[0_0_10px_#2DD4BF]"></span>
                     </div>
-                    <span class="text-[9px] font-mono text-sky-400/90 -mt-1 tracking-[0.2em] uppercase" data-i18n="nav_sub">High Altitude Vision</span>
+                    <span class="text-[8px] sm:text-[9px] font-mono text-sky-400/90 -mt-1 tracking-[0.2em] uppercase" data-i18n="nav_sub">High Altitude Holodeck</span>
                 </div>
             </a>
 
-            <!-- Navigation Links & Action Buttons -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                
+            <!-- Right Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
                 <!-- Atmospheric Mode Selector -->
                 <div class="hidden xl:flex items-center gap-1 bg-slate-900/60 p-1 rounded-xl border border-white/5">
                     <button onclick="setThemeMode('auto', true)" id="themeAuto" class="px-2.5 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition-all cursor-pointer" data-i18n="theme_auto">Auto</button>
@@ -192,24 +185,26 @@
                     <button onclick="setThemeMode('grid', true)" id="themeGrid" class="px-2.5 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition-all cursor-pointer" data-i18n="theme_grid">Horisont</button>
                 </div>
 
-                <!-- Language Selector Slider (Pill) -->
-                <div class="flex items-center gap-1 bg-slate-900/60 p-1 rounded-xl border border-white/5">
-                    <button onclick="setLanguage('sv')" id="langSv" class="px-2.5 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer">SV</button>
-                    <button onclick="setLanguage('en')" id="langEn" class="px-2.5 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer">EN</button>
+                <!-- Language Switcher -->
+                <div class="flex items-center gap-0.5 bg-slate-900/60 p-1 rounded-xl border border-white/5">
+                    <button onclick="setLanguage('sv')" id="langSv" class="px-2 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer">SV</button>
+                    <button onclick="setLanguage('en')" id="langEn" class="px-2 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer">EN</button>
                 </div>
 
-                <button onclick="toggleBinoculars()" id="btnBinoculars" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/80 hover:bg-sky-600/30 border border-slate-700 hover:border-sky-500/50 text-slate-200 hover:text-sky-300 transition-all flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-binoculars text-sky-400"></i>
-                    <span class="hidden sm:inline" data-i18n="nav_binoculars">Kikarläge</span>
-                </button>
-                
-                <button onclick="openModal('climbModal')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/80 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/50 text-slate-200 hover:text-emerald-300 transition-all flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-person-hiking text-emerald-400"></i>
-                    <span class="hidden md:inline" data-i18n="nav_climb">Klättra (8848m)</span>
+                <!-- Harmonic Ambient Audio Toggle -->
+                <button onclick="toggleAudio()" id="btnAudio" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-teal-500/20 border border-slate-700 hover:border-teal-400/50 text-slate-300 hover:text-teal-300 transition-all flex items-center gap-2 cursor-pointer" title="Expedition Soundscape">
+                    <i id="audioIcon" class="fa-solid fa-volume-xmark text-slate-400"></i>
+                    <span class="hidden md:inline font-mono text-[11px]" data-i18n="nav_audio">Ljudlandskap</span>
                 </button>
 
-                <!-- Contact Trigger Button (Opens Modal) -->
-                <button onclick="openModal('contactModal')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-md shadow-sky-500/20 hover:shadow-sky-500/40 transition-all flex items-center gap-2 cursor-pointer">
+                <!-- Lidar Scan Quick Trigger -->
+                <button onclick="triggerLidarScan()" id="btnLidarNav" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-slate-800/80 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/50 text-sky-300 transition-all flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                    <span class="hidden sm:inline font-mono text-[11px]" data-i18n="nav_lidar">Lidar-skan</span>
+                </button>
+
+                <!-- Contact Modal Trigger -->
+                <button onclick="openModal('contactModal')" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-md shadow-sky-500/20 hover:shadow-sky-500/40 transition-all flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span class="hidden sm:inline" data-i18n="nav_contact">Kontakt</span>
                 </button>
@@ -217,303 +212,133 @@
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="relative min-h-screen flex items-center justify-center pt-28 pb-16 px-4 sm:px-6 z-10">
-        <div class="max-w-4xl mx-auto text-center relative">
-            
-            <!-- Altitude & Daily Seed Pill -->
-            <div class="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-mono mb-8 backdrop-blur-md">
-                <span class="flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span data-i18n="hero_badge">HÖJD: 8 848 M ÖVER HAVET</span>
-                </span>
-                <span class="text-slate-600">|</span>
-                <span id="dailySeedPill" class="text-amber-300 font-bold">SEED: --</span>
-            </div>
-
-            <!-- Main Title -->
-            <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white mb-6 leading-tight">
-                <span data-i18n="hero_title1">Nå Nya Höjder</span> <br/>
-                <span class="bg-gradient-to-r from-sky-400 via-indigo-200 to-teal-300 bg-clip-text text-transparent" data-i18n="hero_title2">Med precision</span>
+    <!-- Light, Spacious Hero Typography Overlaid Above Holodeck -->
+    <div class="fixed top-24 sm:top-28 left-0 right-0 z-10 px-4 sm:px-8 pointer-events-none">
+        <div class="max-w-7xl mx-auto flex flex-col items-start">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white/95 drop-shadow-[0_2px_18px_rgba(0,0,0,0.65)] leading-tight">
+                <span data-i18n="hero_title1">Nå Nya Höjder</span>
+                <span class="bg-gradient-to-r from-sky-400 via-indigo-200 to-teal-300 bg-clip-text text-transparent block sm:inline" data-i18n="hero_title2">Med precision</span>
             </h1>
-
-            <!-- Subtitle -->
-            <p class="max-w-2xl mx-auto text-base sm:text-xl text-slate-300 font-light mb-10 leading-relaxed" data-i18n="hero_subtitle">
-                Välkommen till toppen. Vi kombinerar höghöjdsinspiration, digital elegans och nyskapande idéer för projekt som vill nå hela vägen upp.
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-300/85 max-w-md font-light drop-shadow-[0_1px_10px_rgba(0,0,0,0.8)]" data-i18n="hero_hint">
+                Dra för att rotera terrängen, skrolla för att zooma, eller klicka på berget för en spatial Lidar-skanning.
             </p>
-
-            <!-- Interactive CTA & Daily Progress Badges -->
-            <div class="flex flex-wrap justify-center items-center gap-4 mb-10">
-                <button onclick="toggleBinoculars()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 text-slate-950 font-bold shadow-lg shadow-sky-500/25 hover:shadow-teal-400/40 hover:scale-[1.02] transition-all flex items-center gap-3 cursor-pointer">
-                    <i class="fa-solid fa-binoculars text-lg"></i>
-                    <span data-i18n="hero_btn_explore">Utforska med kikare</span>
-                </button>
-
-                <div class="glass-panel px-4 py-3 rounded-2xl flex items-center gap-3 border border-slate-700/60">
-                    <i class="fa-solid fa-trophy text-amber-400 text-lg"></i>
-                    <div class="text-left text-xs font-mono">
-                        <span class="text-slate-400 block" data-i18n="hero_treasures_label">Gömda skatter:</span>
-                        <span id="eggProgress" class="text-sky-300 font-bold text-sm">0 / 4 Hittade</span>
-                    </div>
-                </div>
-
-                <a href="#expeditionSection" class="glass-panel px-4 py-3 rounded-2xl flex items-center gap-3 border border-emerald-500/30 hover:border-emerald-400/60 transition-all">
-                    <i class="fa-solid fa-fire text-orange-400 text-lg"></i>
-                    <div class="text-left text-xs font-mono">
-                        <span class="text-slate-400 block" data-i18n="hero_streak_label">Daglig streak:</span>
-                        <span id="heroStreakDisplay" class="text-emerald-300 font-bold text-sm">0 dagar</span>
-                    </div>
-                </a>
-            </div>
-
-            <!-- Scroll indicator -->
-            <div class="mt-8">
-                <a href="#expeditionSection" class="inline-flex flex-col items-center gap-2 text-slate-400 hover:text-sky-400 transition-colors text-xs font-mono">
-                    <span data-i18n="hero_scroll">DAGENS EXPEDITION</span>
-                    <i class="fa-solid fa-chevron-down animate-bounce"></i>
-                </a>
-            </div>
-        </div>
-
-        <!-- Hidden Interactive Easter Eggs -->
-        <div id="egg1" class="easter-egg-target top-[28%] left-[12%] text-amber-400 bg-amber-500/10 border border-amber-400/30 hover:bg-amber-500/30" title="Click to inspect treasure" onclick="discoverEgg(1, 'Golden Ice Axe', 'Du hittade en förgylld isyxa från den första topexpeditionen!')">
-            <i class="fa-solid fa-wand-magic-sparkles text-lg animate-pulse"></i>
-        </div>
-        <div id="egg2" class="easter-egg-target top-[35%] right-[15%] text-sky-400 bg-sky-500/10 border border-sky-400/30 hover:bg-sky-500/30" title="Click to inspect treasure" onclick="discoverEgg(2, 'Weather Station', 'Radiosignal mottagen: Toppvindar 12 m/s, -26°C. Klart väder!')">
-            <i class="fa-solid fa-satellite-dish text-lg animate-bounce"></i>
-        </div>
-        <div id="egg3" class="easter-egg-target top-[68%] left-[8%] text-emerald-400 bg-emerald-500/10 border border-emerald-400/30 hover:bg-emerald-500/30" title="Click to inspect treasure" onclick="discoverEgg(3, 'Snow Leopard', 'Sällsynt iakttagelse! En snöleopard rör sig stolt längs kammen.')">
-            <i class="fa-solid fa-cat text-lg"></i>
-        </div>
-        <div id="egg4" class="easter-egg-target top-[22%] left-[48%] text-rose-400 bg-rose-500/10 border border-rose-400/30 hover:bg-rose-500/30" title="Click to inspect treasure" onclick="discoverEgg(4, 'Summit Flag', 'Grattis! Du har nått den högsta punkten på Mount Everest!')">
-            <i class="fa-solid fa-flag text-lg"></i>
-        </div>
-    </section>
-
-    <!-- DAILY EXPEDITION HUB (8,848m Meter, Streak, Midnight Countdown, Share & Modal Game Triggers) -->
-    <section id="expeditionSection" class="relative z-10 py-16 px-4 sm:px-6 border-t border-slate-800/80 bg-slate-950/65 backdrop-blur-md">
-        <div class="max-w-5xl mx-auto">
-            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-sky-500/20 shadow-2xl">
-                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-6">
-                    <div>
-                        <span class="text-emerald-400 font-mono text-xs tracking-wider uppercase" data-i18n="exp_tag">DAGLIG EXPEDITION &bull; 8 848M MÅL</span>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white mt-1" data-i18n="exp_title">Dagens Bestigning</h2>
-                        <p id="expPerspectiveText" class="text-slate-300 text-xs sm:text-sm mt-1.5 font-light"></p>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="glass-card px-4 py-2.5 rounded-2xl text-xs font-mono">
-                            <span class="text-slate-400 block" data-i18n="exp_camp_label">BASLÄGER / NIVÅ</span>
-                            <span id="campRankDisplay" class="text-sky-300 font-bold">Basecamp</span>
-                        </div>
-                        <div class="glass-card px-4 py-2.5 rounded-2xl text-xs font-mono">
-                            <span class="text-slate-400 block" data-i18n="exp_next_reset">NÄSTA SLÄPP</span>
-                            <span id="midnightCountdown" class="text-amber-300 font-bold">00:00:00</span>
-                        </div>
-                        <button onclick="shareDailyResult()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2 cursor-pointer">
-                            <i class="fa-solid fa-share-nodes"></i>
-                            <span data-i18n="exp_share_btn">Dela resultat</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Daily Expedition Altitude Meter -->
-                <div class="mb-6">
-                    <div class="flex justify-between items-baseline text-xs sm:text-sm font-mono mb-2">
-                        <span class="text-slate-300" data-i18n="exp_meter_label">Dagens ackumulerade höjd:</span>
-                        <span id="dailyExpeditionMeters" class="text-lg sm:text-xl font-black text-emerald-400">0 / 8 848 m</span>
-                    </div>
-                    <div class="w-full h-3.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5">
-                        <div id="dailyExpeditionBar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-400 to-amber-300 rounded-full transition-all duration-300 w-0"></div>
-                    </div>
-                </div>
-
-                <!-- 3 Daily Quests -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Quest 1: Binoculars -->
-                    <div id="questCard1" class="glass-card rounded-2xl p-4 border border-white/5 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-xs font-mono mb-2">
-                                <span class="text-sky-400 font-bold">+2 500 m</span>
-                                <span id="questBadge1" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">OPEN</span>
-                            </div>
-                            <div class="font-bold text-white text-sm mb-1" data-i18n="q1_title">Kikarspaning</div>
-                            <p class="text-xs text-slate-400" data-i18n="q1_desc">Aktivera kikaren och hitta minst en gömd skatt på berget.</p>
-                        </div>
-                        <button onclick="toggleBinoculars()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/50 text-xs font-mono text-sky-300 transition-all cursor-pointer flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-binoculars"></i>
-                            <span data-i18n="q1_cta">Öppna kikaren</span>
-                        </button>
-                    </div>
-
-                    <!-- Quest 2: Daily Height Duel (Opens Modal) -->
-                    <div id="questCard2" class="glass-card rounded-2xl p-4 border border-white/5 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-xs font-mono mb-2">
-                                <span class="text-amber-400 font-bold">+2 848 m</span>
-                                <span id="questBadge2" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">OPEN</span>
-                            </div>
-                            <div class="font-bold text-white text-sm mb-1" data-i18n="q2_title">Dagens Höjdduell</div>
-                            <p class="text-xs text-slate-400" data-i18n="q2_desc">Få minst 3 av 5 rätt på dagens höjd- och toppjämförelser.</p>
-                        </div>
-                        <button onclick="openModal('duelModal')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800/90 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400/50 text-xs font-mono text-amber-300 transition-all cursor-pointer flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-mountain-sun"></i>
-                            <span data-i18n="q2_cta">Starta Höjdduellen</span>
-                        </button>
-                    </div>
-
-                    <!-- Quest 3: Summit Ascent (Opens Modal) -->
-                    <div id="questCard3" class="glass-card rounded-2xl p-4 border border-white/5 flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between text-xs font-mono mb-2">
-                                <span class="text-emerald-400 font-bold">+3 500 m</span>
-                                <span id="questBadge3" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">OPEN</span>
-                            </div>
-                            <div class="font-bold text-white text-sm mb-1" data-i18n="q3_title">Toppbestigning</div>
-                            <p class="text-xs text-slate-400" data-i18n="q3_desc">Klättra hela vägen till 8 848 m i dagens klättringsspel.</p>
-                        </div>
-                        <button onclick="openModal('climbModal')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800/90 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-400/50 text-xs font-mono text-emerald-300 transition-all cursor-pointer flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-person-hiking"></i>
-                            <span data-i18n="q3_cta">Starta Klättring</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="relative z-10 py-8 px-6 border-t border-slate-800/80 text-center text-xs text-slate-500 font-mono">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div>
-                &copy; <span id="yearSpan"></span> 8848. <span data-i18n="footer_rights">Alla rättigheter förbehållna.</span>
-            </div>
-            <div class="flex items-center gap-6 text-slate-400">
-                <span><i class="fa-solid fa-mountain text-sky-500 mr-1"></i> 27°59′17″N 86°55′31″E</span>
-                <span data-i18n="footer_elev">Höjd: 8 848m</span>
-            </div>
-        </div>
-    </footer>
-
-    <!-- MODAL 1: DAILY HEIGHT DUEL -->
-    <div id="duelModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300" onclick="handleBackdropClick(event, 'duelModal')">
-        <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl relative transform scale-95 transition-all duration-300" id="duelModalCard">
-            <button onclick="closeModal('duelModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl w-8 h-8 rounded-full bg-slate-800/80 flex items-center justify-center border border-slate-700 transition-colors cursor-pointer">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="text-center mb-6">
-                <span class="text-amber-400 font-mono text-xs tracking-wider uppercase" data-i18n="duel_tag">DAGLIGT FORMAT &bull; HÖJD DUELL</span>
-                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1" data-i18n="duel_title">Vilken Topp Eller Plats Ligger Högst?</h2>
-                <p class="text-slate-400 text-xs sm:text-sm mt-1.5 max-w-lg mx-auto" data-i18n="duel_desc">
-                    5 dagliga dueller genererade från dagens datum. Välj alternativet med högst höjd över havet.
-                </p>
-            </div>
-
-            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-4">
-                <span id="duelRoundLabel">RONDA 1 / 5</span>
-                <span id="duelScoreLabel" class="text-amber-300 font-bold">POÄNG: 0 / 5</span>
-            </div>
-
-            <div id="duelArena" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button id="duelOptA" onclick="answerDuel(0)" class="glass-card hover:border-sky-400/60 p-5 rounded-2xl text-left transition-all cursor-pointer group">
-                    <div class="text-xs font-mono text-sky-400 mb-1">ALT A</div>
-                    <div id="duelNameA" class="text-lg sm:text-xl font-extrabold text-white group-hover:text-sky-300 transition-colors">--</div>
-                    <div id="duelRegionA" class="text-xs text-slate-400 mt-1">--</div>
-                </button>
-
-                <button id="duelOptB" onclick="answerDuel(1)" class="glass-card hover:border-sky-400/60 p-5 rounded-2xl text-left transition-all cursor-pointer group">
-                    <div class="text-xs font-mono text-sky-400 mb-1">ALT B</div>
-                    <div id="duelNameB" class="text-lg sm:text-xl font-extrabold text-white group-hover:text-sky-300 transition-colors">--</div>
-                    <div id="duelRegionB" class="text-xs text-slate-400 mt-1">--</div>
-                </button>
-            </div>
-
-            <div id="duelFeedback" class="mt-5 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 text-center font-mono text-xs text-slate-300" data-i18n="duel_prompt">
-                Välj A eller B för att starta dagens runda.
-            </div>
-
-            <div id="duelSummary" class="hidden mt-5 flex flex-wrap items-center justify-center gap-3">
-                <button onclick="resetDailyDuel()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-mono text-white transition-all cursor-pointer" data-i18n="duel_replay">
-                    Spela om dagens duell
-                </button>
-                <button onclick="shareDailyResult()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs font-mono transition-all cursor-pointer">
-                    <i class="fa-solid fa-share-nodes mr-1.5"></i><span data-i18n="exp_share_btn">Dela resultat</span>
-                </button>
-            </div>
         </div>
     </div>
 
-    <!-- MODAL 2: SUMMIT ASCENT MINIGAME -->
-    <div id="climbModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300" onclick="handleBackdropClick(event, 'climbModal')">
-        <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl relative transform scale-95 transition-all duration-300" id="climbModalCard">
-            <button onclick="closeModal('climbModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl w-8 h-8 rounded-full bg-slate-800/80 flex items-center justify-center border border-slate-700 transition-colors cursor-pointer">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+    <!-- Live Altitude & Spatial Scanner Status Pill -->
+    <div class="fixed top-24 sm:top-28 right-4 sm:right-8 z-10 pointer-events-none hidden sm:flex flex-col items-end gap-2">
+        <div class="glass-card px-4 py-2 rounded-xl font-mono text-[11px] flex items-center gap-3 text-slate-300">
+            <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#FEF08A] shadow-[0_0_8px_#FEF08A]"></span>
+                <span data-i18n="hud_alt_label">HÖJD</span>
+            </span>
+            <span class="text-slate-600">|</span>
+            <span id="hudAltitudeValue" class="text-sky-300 font-bold">8 848 m</span>
+        </div>
+        <div id="lidarStatusPill" class="glass-card px-3.5 py-1.5 rounded-xl font-mono text-[10px] text-teal-300 opacity-0 transition-opacity duration-300 flex items-center gap-2">
+            <i class="fa-solid fa-wave-square animate-pulse"></i>
+            <span id="lidarStatusText">LIDAR SCAN ACTIVE</span>
+        </div>
+    </div>
 
-            <div class="text-center mb-6">
-                <span class="text-sky-400 font-mono text-xs tracking-wider uppercase" data-i18n="game_tag">MINISPEL &bull; SUMMIT ASCENT</span>
-                <h2 class="text-2xl sm:text-3xl font-bold text-white mt-1" data-i18n="game_title">Klättra till 8 848 Meter</h2>
-                <p class="text-slate-400 text-xs sm:text-sm mt-1.5 max-w-lg mx-auto" data-i18n="game_desc">
-                    Klicka på knappen eller tryck på <kbd class="px-2 py-0.5 bg-slate-800 rounded border border-slate-700 text-sky-300 font-mono text-xs">SPACEBAR</kbd> för att nå toppen.
-                </p>
-            </div>
+    <!-- Floating Telemetry & Atmosphere Control Dock (Bottom) -->
+    <div class="fixed bottom-4 left-3 right-3 sm:left-6 sm:right-6 z-20 pointer-events-none flex justify-center">
+        <div class="w-full max-w-5xl glass-panel rounded-2xl sm:rounded-3xl p-3 sm:p-4 pointer-events-auto border border-white/10">
 
-            <!-- Elevation Progress Bar -->
-            <div class="mb-5">
-                <div class="flex justify-between items-center text-sm font-mono mb-2">
-                    <span class="text-slate-300" data-i18n="game_current_alt">Aktuell Höjd:</span>
-                    <span id="altitudeDisplay" class="text-2xl font-bold text-sky-400">0 m</span>
-                </div>
-                <div class="w-full h-5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-0.5 relative">
-                    <div id="altitudeBar" class="h-full bg-gradient-to-r from-teal-500 via-sky-500 to-indigo-500 rounded-full transition-all duration-150 w-0"></div>
-                </div>
-                
-                <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1 px-1">
-                    <span>0m (Base)</span>
-                    <span class="text-teal-400 font-semibold">2,200m (C1)</span>
-                    <span class="text-sky-400 font-semibold">4,400m (C2)</span>
-                    <span class="text-indigo-400 font-semibold">6,600m (C3)</span>
-                    <span class="text-amber-400 font-bold">8,848m (Topp)</span>
+            <!-- Mobile Theme Strip -->
+            <div class="flex xl:hidden items-center justify-between gap-1 mb-3 pb-2.5 border-b border-white/10 overflow-x-auto">
+                <span class="text-[10px] font-mono text-slate-400 uppercase mr-1 shrink-0" data-i18n="mob_theme">Atmosfär:</span>
+                <div class="flex items-center gap-1">
+                    <button onclick="setThemeMode('auto', true)" data-theme-mob="auto" class="px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer" data-i18n="theme_auto">Auto</button>
+                    <button onclick="setThemeMode('dawn', true)" data-theme-mob="dawn" class="px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer" data-i18n="theme_dawn">Gryning</button>
+                    <button onclick="setThemeMode('summer', true)" data-theme-mob="summer" class="px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer" data-i18n="theme_summer">Sommar</button>
+                    <button onclick="setThemeMode('aurora', true)" data-theme-mob="aurora" class="px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer" data-i18n="theme_aurora">Norrsken</button>
+                    <button onclick="setThemeMode('grid', true)" data-theme-mob="grid" class="px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer" data-i18n="theme_grid">Horisont</button>
                 </div>
             </div>
 
-            <!-- Current Camp / Status banner -->
-            <div id="campStatusBanner" class="mb-6 p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-center font-mono text-xs text-slate-300">
-                <i class="fa-solid fa-campground text-sky-400 mr-2"></i> <span id="campStatusText">Basecamp (0m) – Gör dig redo för avfärd!</span>
+            <!-- Telemetry Metrics Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5 mb-3">
+                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_pressure">Lufttryck</div>
+                        <div id="telPressure" class="text-sm sm:text-base font-bold font-mono text-sky-300">337 hPa</div>
+                    </div>
+                    <i class="fa-solid fa-gauge-high text-sky-400/60 text-sm"></i>
+                </div>
+                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_oxygen">Syrenivå</div>
+                        <div id="telOxygen" class="text-sm sm:text-base font-bold font-mono text-teal-300">33%</div>
+                    </div>
+                    <i class="fa-solid fa-lungs text-teal-400/60 text-sm"></i>
+                </div>
+                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_temp">Kylfaktor</div>
+                        <div id="telTemp" class="text-sm sm:text-base font-bold font-mono text-indigo-200">-56.8°C</div>
+                    </div>
+                    <i class="fa-solid fa-temperature-low text-indigo-300/60 text-sm"></i>
+                </div>
+                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_gusts">Byvindar</div>
+                        <div id="telGusts" class="text-sm sm:text-base font-bold font-mono text-amber-300">68 km/h</div>
+                    </div>
+                    <i class="fa-solid fa-wind text-amber-400/60 text-sm"></i>
+                </div>
+                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_visibility">Sikt</div>
+                        <div id="telVisibility" class="text-sm sm:text-base font-bold font-mono text-cyan-200">19.4 km</div>
+                    </div>
+                    <i class="fa-solid fa-eye text-cyan-300/60 text-sm"></i>
+                </div>
+                <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between">
+                    <div>
+                        <div class="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase" data-i18n="tel_lidar_drift">Lidar-drift</div>
+                        <div id="telLidarDrift" class="text-sm sm:text-base font-bold font-mono text-emerald-300">±1.4 m</div>
+                    </div>
+                    <i class="fa-solid fa-wave-square text-emerald-400/60 text-sm"></i>
+                </div>
             </div>
 
-            <!-- Game Stats & Action Button -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-                <div class="glass-card rounded-2xl p-3.5 text-center">
-                    <i class="fa-regular fa-clock text-sky-400 text-lg mb-1"></i>
-                    <div class="text-[11px] text-slate-400 font-mono" data-i18n="game_time">TID</div>
-                    <div id="gameTimer" class="text-lg font-bold font-mono text-white">0.0s</div>
+            <!-- Interactive Sliders & Mode Toggles -->
+            <div class="flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-5">
+                <div class="flex-1">
+                    <div class="flex items-center justify-between text-[10px] sm:text-xs font-mono mb-1">
+                        <span class="text-slate-300" data-i18n="ctrl_altitude">Simulerad höjd</span>
+                        <span id="valAltitude" class="text-sky-300 font-bold">8 848 m</span>
+                    </div>
+                    <input type="range" id="sliderAltitude" min="0" max="8848" value="8848" step="10" class="holo-slider">
                 </div>
 
-                <div class="text-center">
-                    <button id="climbBtn" onclick="climbStep()" class="w-full px-6 py-4 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/20 hover:scale-105 active:scale-95 transition-all cursor-pointer">
-                        <i class="fa-solid fa-person-boot-hiking mr-2"></i> <span data-i18n="game_btn_climb">KLÄTTRA!</span>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between text-[10px] sm:text-xs font-mono mb-1">
+                        <span class="text-slate-300" data-i18n="ctrl_wind">Vindhastighet</span>
+                        <span id="valWind" class="text-teal-300 font-bold">48 km/h</span>
+                    </div>
+                    <input type="range" id="sliderWind" min="5" max="160" value="48" step="1" class="holo-slider">
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                    <div class="flex items-center gap-1 bg-slate-900/70 p-1 rounded-xl border border-white/5">
+                        <button onclick="setProjectionMode('wireframe')" id="modeWireframe" class="px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono transition-all cursor-pointer" data-i18n="mode_wire">Wireframe</button>
+                        <button onclick="setProjectionMode('contours')" id="modeContours" class="px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono transition-all cursor-pointer" data-i18n="mode_contour">Konturer</button>
+                        <button onclick="setProjectionMode('hologram')" id="modeHologram" class="px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono transition-all cursor-pointer" data-i18n="mode_holo">Hologram</button>
+                    </div>
+
+                    <button onclick="toggleAutoOrbit()" id="btnAutoOrbit" class="px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-mono bg-sky-500/20 text-sky-300 border border-sky-400/35 hover:bg-sky-500/30 transition-all flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span data-i18n="ctrl_orbit">Auto-Orbit</span>
                     </button>
                 </div>
-
-                <div class="glass-card rounded-2xl p-3.5 text-center">
-                    <i class="fa-solid fa-award text-amber-400 text-lg mb-1"></i>
-                    <div class="text-[11px] text-slate-400 font-mono" data-i18n="game_record">BÄSTA TID</div>
-                    <div id="bestRecord" class="text-lg font-bold font-mono text-amber-300">--</div>
-                </div>
-            </div>
-
-            <div class="mt-5 flex items-center justify-center gap-4">
-                <button onclick="resetGame()" class="text-xs text-slate-400 hover:text-slate-200 transition-colors underline font-mono cursor-pointer" data-i18n="game_reset">
-                    Nollställ klättring
-                </button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL 3: CONTACT POPUP MODAL -->
-    <div id="contactModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300" onclick="handleBackdropClick(event, 'contactModal')">
+    <!-- CONTACT POPUP MODAL -->
+    <div id="contactModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 selectable" onclick="handleBackdropClick(event, 'contactModal')">
         <div class="glass-panel w-full max-w-xl rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl relative transform scale-95 transition-all duration-300" id="contactModalCard">
             <button onclick="closeModal('contactModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl w-8 h-8 rounded-full bg-slate-800/80 flex items-center justify-center border border-slate-700 transition-colors cursor-pointer">
                 <i class="fa-solid fa-xmark"></i>
@@ -562,14 +387,11 @@
     </div>
 
     <!-- Toast Notification Container -->
-    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-40 sm:bottom-36 right-4 sm:right-6 z-40 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- MAIN JAVASCRIPT LOGIC -->
     <script>
-        document.getElementById('yearSpan').textContent = new Date().getFullYear();
-
         /* =========================================================
-           DYNAMIC FAVICON GENERATOR (MATCHING REDESIGNED LOGO)
+           1. DYNAMIC FAVICON GENERATOR
            ========================================================= */
         function updateDynamicFavicon(accentHex = '#38BDF8', beaconHex = '#FEF08A') {
             const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='fg' x1='0' y1='1' x2='1' y2='0'><stop offset='0%25' stop-color='%230284c7'/><stop offset='55%25' stop-color='${encodeURIComponent(accentHex)}'/><stop offset='100%25' stop-color='%232dd4bf'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='%23071124'/><circle cx='16' cy='16' r='11.5' fill='none' stroke='${encodeURIComponent(accentHex)}' stroke-opacity='0.35' stroke-width='1.4' stroke-dasharray='4 3'/><path d='M5 23 L13.5 9.5 L18 16.5 L21.5 11.5 L27 23 Z' fill='url(%23fg)'/><circle cx='21.5' cy='11.5' r='2.4' fill='${encodeURIComponent(beaconHex)}'/></svg>`;
@@ -578,7 +400,1117 @@
         }
 
         /* =========================================================
-           MODAL MANAGER (UNIFIED FOR CONTACT & GAMES)
+           2. TRANSLATION DICTIONARY (SV / EN)
+           ========================================================= */
+        const translations = {
+            sv: {
+                nav_sub: "High Altitude Holodeck",
+                nav_audio: "Ljudlandskap",
+                nav_lidar: "Lidar-skan",
+                nav_contact: "Kontakt",
+                theme_auto: "Auto",
+                theme_dawn: "Gryning",
+                theme_summer: "Sommar",
+                theme_aurora: "Norrsken",
+                theme_grid: "Horisont",
+                mob_theme: "Atmosfär:",
+                hero_title1: "Nå Nya Höjder",
+                hero_title2: "Med precision",
+                hero_hint: "Dra för att rotera terrängen, skrolla för att zooma, eller klicka på berget för en spatial Lidar-skanning.",
+                hud_alt_label: "HÖJD",
+                tel_pressure: "Lufttryck",
+                tel_oxygen: "Syrenivå",
+                tel_temp: "Kylfaktor",
+                tel_gusts: "Byvindar",
+                tel_visibility: "Sikt",
+                tel_lidar_drift: "Lidar-drift",
+                ctrl_altitude: "Simulerad höjd",
+                ctrl_wind: "Vindhastighet",
+                ctrl_orbit: "Auto-Orbit",
+                mode_wire: "Wireframe",
+                mode_contour: "Konturer",
+                mode_holo: "Hologram",
+                contact_tag: "KONTAKT • EPOST",
+                contact_title: "Hör Av Dig",
+                contact_desc: "Skicka ett meddelande direkt genom formuläret nedan.",
+                form_name: "Ditt Namn",
+                form_email: "E-postadress",
+                form_msg: "Meddelande",
+                form_send: "Skicka Meddelande",
+                form_success: "Tack! Ditt meddelande har skickats. Vi återkommer snart.",
+                form_placeholder_name: "t.ex. Anna Andersson",
+                form_placeholder_email: "anna@foretag.se",
+                form_placeholder_msg: "Berätta om ditt projekt eller ställ en fråga..."
+            },
+            en: {
+                nav_sub: "High Altitude Holodeck",
+                nav_audio: "Soundscape",
+                nav_lidar: "Lidar Scan",
+                nav_contact: "Contact",
+                theme_auto: "Auto",
+                theme_dawn: "Dawn",
+                theme_summer: "Summer",
+                theme_aurora: "Aurora",
+                theme_grid: "Horizon",
+                mob_theme: "Atmosphere:",
+                hero_title1: "Reach New Heights",
+                hero_title2: "With Precision",
+                hero_hint: "Drag to orbit the terrain, scroll to zoom, or click the peak for a spatial Lidar scan.",
+                hud_alt_label: "ELEVATION",
+                tel_pressure: "Pressure",
+                tel_oxygen: "Oxygen",
+                tel_temp: "Windchill",
+                tel_gusts: "Peak Gusts",
+                tel_visibility: "Visibility",
+                tel_lidar_drift: "Lidar Drift",
+                ctrl_altitude: "Simulated Altitude",
+                ctrl_wind: "Wind Velocity",
+                ctrl_orbit: "Auto-Orbit",
+                mode_wire: "Wireframe",
+                mode_contour: "Contours",
+                mode_holo: "Hologram",
+                contact_tag: "CONTACT • EMAIL",
+                contact_title: "Get in Touch",
+                contact_desc: "Send a message directly through the form below.",
+                form_name: "Your Name",
+                form_email: "Email Address",
+                form_msg: "Message",
+                form_send: "Send Message",
+                form_success: "Thank you! Your message has been sent. We'll get back to you soon.",
+                form_placeholder_name: "e.g. John Doe",
+                form_placeholder_email: "john@company.com",
+                form_placeholder_msg: "Tell us about your project or ask a question..."
+            }
+        };
+
+        let currentLang = localStorage.getItem('8848_lang') || 'sv';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('8848_lang', lang);
+            document.documentElement.lang = lang;
+
+            ['sv', 'en'].forEach(l => {
+                const btn = document.getElementById(`lang${l.charAt(0).toUpperCase() + l.slice(1)}`);
+                if (btn) {
+                    btn.className = l === lang
+                        ? 'px-2 py-1 rounded-lg text-[11px] font-mono bg-sky-500/20 text-sky-300 border border-sky-400/30 transition-all cursor-pointer'
+                        : 'px-2 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white transition-all cursor-pointer';
+                }
+            });
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) el.textContent = translations[lang][key];
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[lang][key]) el.placeholder = translations[lang][key];
+            });
+
+            syncTelemetry();
+        }
+
+        /* =========================================================
+           3. ATMOSPHERIC THEMES
+           ========================================================= */
+        const THEME_PALETTES = {
+            dawn: {
+                skyTop: '#080C1E',
+                skyBottom: '#261226',
+                glow: 'rgba(251, 191, 36, 0.16)',
+                gridColor: 'rgba(251, 191, 36, 0.12)',
+                meshPrimary: '251, 191, 36',
+                meshSecondary: '253, 224, 71',
+                particleColor: 'rgba(251, 191, 36, 0.65)',
+                scanColor: '#FEF08A',
+                beacon: '#FEF08A',
+                accent: '#FBBF24'
+            },
+            summer: {
+                skyTop: '#040A18',
+                skyBottom: '#0A1E38',
+                glow: 'rgba(56, 189, 248, 0.16)',
+                gridColor: 'rgba(56, 189, 248, 0.14)',
+                meshPrimary: '56, 189, 248',
+                meshSecondary: '125, 211, 252',
+                particleColor: 'rgba(125, 211, 252, 0.65)',
+                scanColor: '#FEF08A',
+                beacon: '#FEF08A',
+                accent: '#38BDF8'
+            },
+            aurora: {
+                skyTop: '#03060E',
+                skyBottom: '#061324',
+                glow: 'rgba(45, 212, 191, 0.16)',
+                gridColor: 'rgba(45, 212, 191, 0.12)',
+                meshPrimary: '56, 189, 248',
+                meshSecondary: '45, 212, 191',
+                particleColor: 'rgba(45, 212, 191, 0.7)',
+                scanColor: '#FEF08A',
+                beacon: '#FEF08A',
+                accent: '#2DD4BF'
+            },
+            grid: {
+                skyTop: '#04040A',
+                skyBottom: '#0F061A',
+                glow: 'rgba(244, 114, 182, 0.18)',
+                gridColor: 'rgba(244, 114, 182, 0.2)',
+                meshPrimary: '244, 114, 182',
+                meshSecondary: '103, 232, 249',
+                particleColor: 'rgba(103, 232, 249, 0.7)',
+                scanColor: '#67E8F9',
+                beacon: '#FEF08A',
+                accent: '#F472B6'
+            }
+        };
+
+        let currentThemeMode = 'auto';
+
+        function resolveActiveTheme() {
+            if (currentThemeMode !== 'auto') return THEME_PALETTES[currentThemeMode] || THEME_PALETTES.aurora;
+            const hour = new Date().getHours();
+            if (hour >= 5 && hour < 9) return THEME_PALETTES.dawn;
+            if (hour >= 9 && hour < 17) return THEME_PALETTES.summer;
+            return THEME_PALETTES.aurora;
+        }
+
+        function setThemeMode(mode, notify = false) {
+            currentThemeMode = mode;
+            ['auto', 'dawn', 'summer', 'aurora', 'grid'].forEach(m => {
+                const btn = document.getElementById(`theme${m.charAt(0).toUpperCase() + m.slice(1)}`);
+                if (btn) {
+                    btn.className = m === mode
+                        ? 'px-2.5 py-1 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-300 border border-sky-400/30 transition-all cursor-pointer'
+                        : 'px-2.5 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition-all cursor-pointer';
+                }
+            });
+            document.querySelectorAll('[data-theme-mob]').forEach(btn => {
+                const isActive = btn.getAttribute('data-theme-mob') === mode;
+                btn.className = isActive
+                    ? 'px-2 py-1 rounded-lg text-[10px] font-mono bg-sky-500/20 text-sky-300 border border-sky-400/30 cursor-pointer'
+                    : 'px-2 py-1 rounded-lg text-[10px] font-mono text-slate-400 hover:text-white cursor-pointer';
+            });
+            const active = resolveActiveTheme();
+            updateDynamicFavicon(active.accent, '#FEF08A');
+            if (notify) {
+                const label = translations[currentLang][`theme_${mode}`] || mode;
+                showToast(
+                    currentLang === 'sv' ? 'Atmosfär uppdaterad' : 'Atmosphere updated',
+                    currentLang === 'sv' ? `Läge: ${label}` : `Mode: ${label}`,
+                    'info'
+                );
+            }
+        }
+
+        /* =========================================================
+           4. LIVE ATMOSPHERIC TELEMETRY ENGINE
+           ========================================================= */
+        let simAltitude = 8848;
+        let windKmh = 48;
+        let liveTelemetry = {
+            pressureHpa: 337,
+            oxygenPct: 33,
+            windchillC: -56.8,
+            gustKmh: 68,
+            visibilityKm: 19.4,
+            lidarDriftM: 1.4,
+            shearFactor: 0.3,
+            turbulence: 0.3,
+            arpTempoMs: 760
+        };
+
+        const sliderAlt = document.getElementById('sliderAltitude');
+        const sliderWind = document.getElementById('sliderWind');
+
+        function computeWindchillC(tempC, windSpeedKmh) {
+            if (windSpeedKmh <= 4.8 || tempC > 10) return tempC;
+            const vPow = Math.pow(windSpeedKmh, 0.16);
+            return 13.12 + 0.6215 * tempC - 11.37 * vPow + 0.3965 * tempC * vPow;
+        }
+
+        function syncTelemetry() {
+            const h = Math.max(0, Math.min(8848, simAltitude));
+            const w = Math.max(5, Math.min(160, windKmh));
+            const windNorm = (w - 5) / 155;
+            const altNorm = h / 8848;
+
+            const basePressure = 1013.25 * Math.pow(1 - 2.25577e-5 * h, 5.25588);
+            const windPressureDrop = windNorm * (3.5 + altNorm * 8.5);
+            const pressure = Math.max(240, Math.round(basePressure - windPressureDrop));
+
+            const oxygenPct = Math.max(11, Math.min(100, Math.round((pressure / 1013.25) * 100)));
+
+            const ambientC = 15 - 0.0065 * h;
+            const windchillC = computeWindchillC(ambientC, w);
+
+            const gustKmh = Math.round(w * (1.24 + altNorm * 0.24));
+            const visibilityKm = Math.max(0.8, 34 - windNorm * 24 - altNorm * 4.5);
+            const lidarDriftM = 0.2 + windNorm * 3.8 + altNorm * 0.9;
+            const shearFactor = windNorm * (0.35 + altNorm * 0.65);
+            const turbulence = 0.15 + windNorm * 1.45;
+            const arpTempoMs = Math.round(Math.max(460, 940 - windNorm * 420));
+
+            liveTelemetry = {
+                pressureHpa: pressure,
+                oxygenPct,
+                windchillC,
+                gustKmh,
+                visibilityKm,
+                lidarDriftM,
+                shearFactor,
+                turbulence,
+                arpTempoMs
+            };
+
+            const locale = currentLang === 'sv' ? 'sv-SE' : 'en-US';
+            const formattedAlt = `${h.toLocaleString(locale)} m`;
+
+            document.getElementById('valAltitude').textContent = formattedAlt;
+            const hudAlt = document.getElementById('hudAltitudeValue');
+            if (hudAlt) hudAlt.textContent = formattedAlt;
+
+            document.getElementById('valWind').textContent = `${w} km/h`;
+            document.getElementById('telPressure').textContent = `${pressure} hPa`;
+            document.getElementById('telOxygen').textContent = `${oxygenPct}%`;
+            document.getElementById('telTemp').textContent = `${windchillC.toFixed(1)}°C`;
+            document.getElementById('telGusts').textContent = `${gustKmh} km/h`;
+            document.getElementById('telVisibility').textContent = `${visibilityKm.toFixed(1)} km`;
+            document.getElementById('telLidarDrift').textContent = `±${lidarDriftM.toFixed(1)} m`;
+
+            updateAudioParams();
+        }
+
+        const handleAltitudeChange = (e) => {
+            simAltitude = parseInt(e.target.value, 10) || 0;
+            syncTelemetry();
+        };
+        sliderAlt.addEventListener('input', handleAltitudeChange);
+        sliderAlt.addEventListener('change', handleAltitudeChange);
+
+        const handleWindChange = (e) => {
+            windKmh = parseInt(e.target.value, 10) || 5;
+            syncTelemetry();
+        };
+        sliderWind.addEventListener('input', handleWindChange);
+        sliderWind.addEventListener('change', handleWindChange);
+
+        /* =========================================================
+           5. PIANO-FORWARD JOURNEY ORCHESTRAL LOOP (WEB AUDIO)
+           ========================================================= */
+        let audioCtx = null;
+        let padMasterGain = null;
+        let padFilter = null;
+        let stringsFilter = null;
+        let pianoBus = null;
+        let pianoFilter = null;
+        let hornFilter = null;
+        let delayLeft = null;
+        let delayRight = null;
+        let audioEnabled = false;
+        let arpTimer = null;
+        let arpStep = 0;
+        let chordInterval = null;
+        let chordIndex = 0;
+        let audioStartupTimer = null;
+        let audioFadeInActive = false;
+
+        const HARMONIC_PROGRESSION = [
+            {
+                bass: 73.42,
+                horn: [146.83, 220.00],
+                pad: [146.83, 220.00, 329.63, 440.00],
+                pianoChord: [293.66, 369.99, 440.00, 659.25],
+                arp: [293.66, 440.00, 587.33, 659.25, 880.00, 739.99, 659.25, 440.00]
+            },
+            {
+                bass: 58.27,
+                horn: [116.54, 174.61],
+                pad: [116.54, 174.61, 220.00, 293.66],
+                pianoChord: [233.08, 293.66, 349.23, 587.33],
+                arp: [233.08, 349.23, 440.00, 587.33, 698.46, 587.33, 440.00, 349.23]
+            },
+            {
+                bass: 98.00,
+                horn: [196.00, 293.66],
+                pad: [196.00, 293.66, 440.00, 587.33],
+                pianoChord: [293.66, 392.00, 493.88, 739.99],
+                arp: [392.00, 587.33, 739.99, 880.00, 1174.66, 880.00, 739.99, 587.33]
+            },
+            {
+                bass: 55.00,
+                horn: [110.00, 164.81],
+                pad: [110.00, 164.81, 196.00, 293.66],
+                pianoChord: [220.00, 293.66, 329.63, 493.88],
+                arp: [220.00, 329.63, 440.00, 587.33, 659.25, 587.33, 440.00, 329.63]
+            },
+            {
+                bass: 73.42,
+                horn: [146.83, 220.00],
+                pad: [146.83, 220.00, 293.66, 440.00],
+                pianoChord: [293.66, 440.00, 554.37, 739.99],
+                arp: [293.66, 440.00, 587.33, 880.00, 739.99, 587.33, 440.00, 369.99]
+            }
+        ];
+
+        let padBanks = [];
+        let activeBankIdx = 0;
+        let bassOscA = null;
+        let bassOscB = null;
+        let bassGainA = null;
+        let bassGainB = null;
+        let bassPulseGain = null;
+        let hornOscA = null;
+        let hornOscB = null;
+        let hornGain = null;
+
+        function createPadBank(ctx, destination) {
+            const bankGain = ctx.createGain();
+            bankGain.gain.value = 0.0001;
+            bankGain.connect(destination);
+
+            const voices = [];
+            for (let i = 0; i < 4; i++) {
+                const detunes = [-8, -2, 3, 9];
+                const voicePair = detunes.map((cents, dIdx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = dIdx % 2 === 0 ? 'sawtooth' : 'triangle';
+                    osc.frequency.value = HARMONIC_PROGRESSION[0].pad[i];
+                    osc.detune.value = cents;
+                    const baseVol = i < 2 ? 0.024 : 0.015;
+                    gain.gain.value = dIdx < 2 ? baseVol : baseVol * 0.7;
+                    osc.connect(gain);
+                    gain.connect(bankGain);
+                    osc.start();
+                    return { osc, gain };
+                });
+                voices.push(voicePair);
+            }
+            return { bankGain, voices };
+        }
+
+        function applyChordToBank(bank, chord, now, fadeTime = 2.8) {
+            if (!audioCtx || !bank) return;
+            chord.pad.forEach((freq, i) => {
+                const pair = bank.voices[i];
+                if (!pair) return;
+                pair.forEach(({ osc }) => {
+                    osc.frequency.setTargetAtTime(freq, now, fadeTime * 0.35);
+                });
+            });
+        }
+
+        function triggerHornSwell(chord, now) {
+            if (!audioCtx || !hornOscA || !hornOscB || !hornGain) return;
+            const [f1, f2] = chord.horn;
+            hornOscA.frequency.setTargetAtTime(f1, now, 0.25);
+            hornOscB.frequency.setTargetAtTime(f2, now, 0.25);
+
+            hornGain.gain.cancelScheduledValues(now);
+            hornGain.gain.setValueAtTime(0.0001, now);
+            hornGain.gain.exponentialRampToValueAtTime(0.075, now + 2.6);
+            hornGain.gain.exponentialRampToValueAtTime(0.014, now + 8.0);
+        }
+
+        function playFeltPianoNote(freq, velocity = 0.06, duration = 3.2, pan = 0, when = null) {
+            if (!audioCtx || !pianoFilter) return;
+            const now = when !== null ? when : audioCtx.currentTime;
+
+            const fundamental = audioCtx.createOscillator();
+            const second = audioCtx.createOscillator();
+            const feltBody = audioCtx.createOscillator();
+
+            fundamental.type = 'triangle';
+            fundamental.frequency.setValueAtTime(freq, now);
+
+            second.type = 'sine';
+            second.frequency.setValueAtTime(freq * 2, now);
+            second.detune.setValueAtTime(1.5, now);
+
+            feltBody.type = 'sine';
+            feltBody.frequency.setValueAtTime(freq * 0.5, now);
+
+            const fGain = audioCtx.createGain();
+            const sGain = audioCtx.createGain();
+            const bGain = audioCtx.createGain();
+
+            fGain.gain.setValueAtTime(0.0001, now);
+            fGain.gain.linearRampToValueAtTime(velocity, now + 0.038);
+            fGain.gain.exponentialRampToValueAtTime(velocity * 0.42, now + 0.45);
+            fGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            sGain.gain.setValueAtTime(0.0001, now);
+            sGain.gain.linearRampToValueAtTime(velocity * 0.24, now + 0.02);
+            sGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(1.4, duration * 0.48));
+
+            bGain.gain.setValueAtTime(0.0001, now);
+            bGain.gain.linearRampToValueAtTime(velocity * 0.28, now + 0.05);
+            bGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.75);
+
+            const panner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+            fundamental.connect(fGain);
+            second.connect(sGain);
+            feltBody.connect(bGain);
+
+            if (panner) {
+                panner.pan.setValueAtTime(pan, now);
+                fGain.connect(panner);
+                sGain.connect(panner);
+                bGain.connect(panner);
+                panner.connect(pianoFilter);
+            } else {
+                fGain.connect(pianoFilter);
+                sGain.connect(pianoFilter);
+                bGain.connect(pianoFilter);
+            }
+
+            fundamental.start(now);
+            second.start(now);
+            feltBody.start(now);
+
+            fundamental.stop(now + duration + 0.05);
+            second.stop(now + Math.min(1.45, duration * 0.5) + 0.05);
+            feltBody.stop(now + duration * 0.78 + 0.05);
+        }
+
+        function triggerPianoChordRoll(chord, now) {
+            if (!audioCtx || !audioEnabled) return;
+            chord.pianoChord.forEach((freq, idx) => {
+                const rollOffset = idx * 0.095;
+                const vel = idx === 0 ? 0.068 : 0.044;
+                const pan = (idx - 1.5) * 0.28;
+                playFeltPianoNote(freq, vel, 4.6, pan, now + rollOffset);
+            });
+        }
+
+        function advanceChordProgression() {
+            if (!audioCtx || !audioEnabled || padBanks.length < 2) return;
+            const now = audioCtx.currentTime;
+            chordIndex = (chordIndex + 1) % HARMONIC_PROGRESSION.length;
+            const nextChord = HARMONIC_PROGRESSION[chordIndex];
+
+            const incomingIdx = activeBankIdx === 0 ? 1 : 0;
+            const outgoingBank = padBanks[activeBankIdx];
+            const incomingBank = padBanks[incomingIdx];
+
+            applyChordToBank(incomingBank, nextChord, now, 1.3);
+
+            outgoingBank.bankGain.gain.cancelScheduledValues(now);
+            outgoingBank.bankGain.gain.setValueAtTime(Math.max(0.0001, outgoingBank.bankGain.gain.value), now);
+            outgoingBank.bankGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+
+            incomingBank.bankGain.gain.cancelScheduledValues(now);
+            incomingBank.bankGain.gain.setValueAtTime(Math.max(0.0001, incomingBank.bankGain.gain.value), now);
+            incomingBank.bankGain.gain.exponentialRampToValueAtTime(0.76, now + 4.4);
+
+            if (bassOscA && bassOscB && bassGainA && bassGainB) {
+                const outBass = incomingIdx === 1 ? bassGainA : bassGainB;
+                const inBass = incomingIdx === 1 ? bassGainB : bassGainA;
+                const inOsc = incomingIdx === 1 ? bassOscB : bassOscA;
+                inOsc.frequency.setTargetAtTime(nextChord.bass, now, 0.25);
+
+                outBass.gain.cancelScheduledValues(now);
+                outBass.gain.setValueAtTime(Math.max(0.0001, outBass.gain.value), now);
+                outBass.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+
+                inBass.gain.cancelScheduledValues(now);
+                inBass.gain.setValueAtTime(Math.max(0.0001, inBass.gain.value), now);
+                inBass.gain.exponentialRampToValueAtTime(0.22, now + 3.6);
+            }
+
+            triggerHornSwell(nextChord, now);
+            triggerPianoChordRoll(nextChord, now + 0.35);
+            activeBankIdx = incomingIdx;
+        }
+
+        function initAudio() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+
+            stringsFilter = audioCtx.createBiquadFilter();
+            stringsFilter.type = 'lowpass';
+            stringsFilter.Q.value = 0.8;
+            stringsFilter.frequency.value = 880;
+            padFilter = stringsFilter;
+
+            pianoBus = audioCtx.createGain();
+            pianoBus.gain.value = 1.15;
+
+            pianoFilter = audioCtx.createBiquadFilter();
+            pianoFilter.type = 'lowpass';
+            pianoFilter.Q.value = 0.65;
+            pianoFilter.frequency.value = 2300;
+            pianoFilter.connect(pianoBus);
+
+            hornFilter = audioCtx.createBiquadFilter();
+            hornFilter.type = 'lowpass';
+            hornFilter.Q.value = 1.2;
+            hornFilter.frequency.value = 620;
+
+            padMasterGain = audioCtx.createGain();
+            padMasterGain.gain.value = 0.0001;
+
+            const merger = audioCtx.createChannelMerger(2);
+            delayLeft = audioCtx.createDelay(2.0);
+            delayRight = audioCtx.createDelay(2.0);
+            delayLeft.delayTime.value = 0.44;
+            delayRight.delayTime.value = 0.69;
+
+            const fbL = audioCtx.createGain();
+            const fbR = audioCtx.createGain();
+            fbL.gain.value = 0.34;
+            fbR.gain.value = 0.30;
+
+            const wetGain = audioCtx.createGain();
+            wetGain.gain.value = 0.42;
+
+            delayLeft.connect(fbL);
+            fbL.connect(delayRight);
+            delayRight.connect(fbR);
+            fbR.connect(delayLeft);
+
+            delayLeft.connect(merger, 0, 0);
+            delayRight.connect(merger, 0, 1);
+            merger.connect(wetGain);
+            wetGain.connect(padMasterGain);
+
+            const bassFilter = audioCtx.createBiquadFilter();
+            bassFilter.type = 'lowpass';
+            bassFilter.frequency.value = 180;
+
+            bassPulseGain = audioCtx.createGain();
+            bassPulseGain.gain.value = 0.85;
+
+            bassOscA = audioCtx.createOscillator();
+            bassOscB = audioCtx.createOscillator();
+            bassOscA.type = 'sine';
+            bassOscB.type = 'sine';
+            bassOscA.frequency.value = HARMONIC_PROGRESSION[0].bass;
+            bassOscB.frequency.value = HARMONIC_PROGRESSION[0].bass;
+
+            bassGainA = audioCtx.createGain();
+            bassGainB = audioCtx.createGain();
+            bassGainA.gain.value = 0.22;
+            bassGainB.gain.value = 0.0001;
+
+            bassOscA.connect(bassGainA);
+            bassOscB.connect(bassGainB);
+            bassGainA.connect(bassFilter);
+            bassGainB.connect(bassFilter);
+            bassFilter.connect(bassPulseGain);
+            bassPulseGain.connect(padMasterGain);
+
+            bassOscA.start();
+            bassOscB.start();
+
+            hornGain = audioCtx.createGain();
+            hornGain.gain.value = 0.0001;
+
+            hornOscA = audioCtx.createOscillator();
+            hornOscB = audioCtx.createOscillator();
+            hornOscA.type = 'triangle';
+            hornOscB.type = 'sawtooth';
+            hornOscA.frequency.value = HARMONIC_PROGRESSION[0].horn[0];
+            hornOscB.frequency.value = HARMONIC_PROGRESSION[0].horn[1];
+            hornOscB.detune.value = 6;
+
+            hornOscA.connect(hornFilter);
+            hornOscB.connect(hornFilter);
+            hornFilter.connect(hornGain);
+            hornGain.connect(padMasterGain);
+            hornGain.connect(delayRight);
+
+            hornOscA.start();
+            hornOscB.start();
+
+            stringsFilter.connect(padMasterGain);
+            stringsFilter.connect(delayLeft);
+            pianoBus.connect(padMasterGain);
+            pianoBus.connect(delayLeft);
+            padMasterGain.connect(audioCtx.destination);
+
+            const bankA = createPadBank(audioCtx, stringsFilter);
+            const bankB = createPadBank(audioCtx, stringsFilter);
+            bankA.bankGain.gain.value = 0.76;
+            bankB.bankGain.gain.value = 0.0001;
+            padBanks = [bankA, bankB];
+            activeBankIdx = 0;
+
+            triggerHornSwell(HARMONIC_PROGRESSION[0], audioCtx.currentTime);
+        }
+
+        function triggerArpStep() {
+            if (!audioCtx || !audioEnabled || !pianoFilter) return;
+            const now = audioCtx.currentTime;
+            const chord = HARMONIC_PROGRESSION[chordIndex];
+            const freq = chord.arp[arpStep % chord.arp.length];
+
+            if (bassPulseGain && arpStep % 4 === 0) {
+                bassPulseGain.gain.cancelScheduledValues(now);
+                bassPulseGain.gain.setValueAtTime(0.72, now);
+                bassPulseGain.gain.exponentialRampToValueAtTime(0.98, now + 0.45);
+                bassPulseGain.gain.exponentialRampToValueAtTime(0.78, now + 2.1);
+            }
+
+            if (arpStep % 8 !== 6) {
+                const jitter = (Math.random() - 0.5) * 0.06;
+                const velocity = arpStep % 4 === 0 ? 0.072 : 0.045 + Math.random() * 0.015;
+                const pan = Math.sin(arpStep * 0.65) * 0.55;
+                playFeltPianoNote(freq, velocity, 3.1, pan, now + Math.max(0, jitter));
+            }
+
+            arpStep += 1;
+            arpTimer = setTimeout(triggerArpStep, liveTelemetry.arpTempoMs);
+        }
+
+        function updateAudioParams() {
+            if (!audioCtx || !stringsFilter || !pianoFilter || !padMasterGain) return;
+            const now = audioCtx.currentTime;
+            const altNorm = simAltitude / 8848;
+            const windNorm = Math.max(0, Math.min(1, (windKmh - 5) / 155));
+
+            const targetStringsCutoff = 480 + altNorm * 1450 + windNorm * 320;
+            const targetPianoCutoff = 1450 + altNorm * 2200 + windNorm * 650;
+            const targetHornCutoff = 450 + altNorm * 580;
+            const targetGain = audioEnabled ? 0.36 : 0.0001;
+
+            if (!audioFadeInActive) {
+                stringsFilter.frequency.setTargetAtTime(targetStringsCutoff, now, 0.45);
+                pianoFilter.frequency.setTargetAtTime(targetPianoCutoff, now, 0.45);
+                if (hornFilter) hornFilter.frequency.setTargetAtTime(targetHornCutoff, now, 0.6);
+                padMasterGain.gain.setTargetAtTime(targetGain, now, 0.65);
+            }
+        }
+
+        function toggleAudio() {
+            try {
+                if (!audioCtx) initAudio();
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
+                audioEnabled = !audioEnabled;
+                const btn = document.getElementById('btnAudio');
+                const icon = document.getElementById('audioIcon');
+
+                if (audioStartupTimer) {
+                    clearTimeout(audioStartupTimer);
+                    audioStartupTimer = null;
+                }
+
+                if (audioEnabled) {
+                    btn.classList.add('border-teal-400/60', 'text-teal-300', 'bg-teal-500/15');
+                    icon.className = 'fa-solid fa-volume-high text-teal-300';
+
+                    const now = audioCtx.currentTime;
+                    const altNorm = simAltitude / 8848;
+                    const windNorm = Math.max(0, Math.min(1, (windKmh - 5) / 155));
+                    const targetStringsCutoff = 480 + altNorm * 1450 + windNorm * 320;
+                    const targetPianoCutoff = 1450 + altNorm * 2200 + windNorm * 650;
+                    const targetHornCutoff = 450 + altNorm * 580;
+
+                    audioFadeInActive = true;
+                    chordIndex = 0;
+
+                    padMasterGain.gain.cancelScheduledValues(now);
+                    padMasterGain.gain.setValueAtTime(0.0001, now);
+                    padMasterGain.gain.linearRampToValueAtTime(0.11, now + 4.2);
+                    padMasterGain.gain.linearRampToValueAtTime(0.25, now + 9.0);
+                    padMasterGain.gain.linearRampToValueAtTime(0.36, now + 12.2);
+
+                    stringsFilter.frequency.cancelScheduledValues(now);
+                    stringsFilter.frequency.setValueAtTime(210, now);
+                    stringsFilter.frequency.linearRampToValueAtTime(targetStringsCutoff, now + 11.8);
+
+                    pianoFilter.frequency.cancelScheduledValues(now);
+                    pianoFilter.frequency.setValueAtTime(780, now);
+                    pianoFilter.frequency.linearRampToValueAtTime(targetPianoCutoff, now + 12.0);
+
+                    if (hornFilter) {
+                        hornFilter.frequency.cancelScheduledValues(now);
+                        hornFilter.frequency.setValueAtTime(240, now);
+                        hornFilter.frequency.linearRampToValueAtTime(targetHornCutoff, now + 12.2);
+                    }
+
+                    if (hornGain) {
+                        hornGain.gain.cancelScheduledValues(now);
+                        hornGain.gain.setValueAtTime(0.0001, now);
+                        hornGain.gain.setTargetAtTime(0.065, now + 6.5, 2.2);
+                    }
+
+                    triggerPianoChordRoll(HARMONIC_PROGRESSION[0], now + 1.8);
+
+                    arpStep = 0;
+                    if (arpTimer) clearTimeout(arpTimer);
+                    audioStartupTimer = setTimeout(() => {
+                        if (!audioEnabled) return;
+                        triggerArpStep();
+                    }, 3600);
+
+                    if (chordInterval) clearInterval(chordInterval);
+                    chordInterval = setInterval(advanceChordProgression, 9200);
+
+                    setTimeout(() => {
+                        audioFadeInActive = false;
+                        updateAudioParams();
+                    }, 12500);
+
+                    showToast(
+                        currentLang === 'sv' ? 'Ljudlandskap aktiverat' : 'Soundscape enabled',
+                        currentLang === 'sv' ? 'Bygger upp lugnt i bakgrunden.' : 'Building gently in the background.',
+                        'info'
+                    );
+                } else {
+                    audioFadeInActive = false;
+                    btn.classList.remove('border-teal-400/60', 'text-teal-300', 'bg-teal-500/15');
+                    icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+                    if (arpTimer) { clearTimeout(arpTimer); arpTimer = null; }
+                    if (chordInterval) { clearInterval(chordInterval); chordInterval = null; }
+                    if (audioCtx && padMasterGain) {
+                        const now = audioCtx.currentTime;
+                        padMasterGain.gain.cancelScheduledValues(now);
+                        padMasterGain.gain.setTargetAtTime(0.0001, now, 0.35);
+                    }
+                }
+            } catch (err) {
+                showToast('Audio', currentLang === 'sv' ? 'Web Audio stöds inte i denna webbläsare.' : 'Web Audio is not supported.', 'info');
+            }
+        }
+
+        /* =========================================================
+           6. 3D-PROJECTED MOUNT EVEREST HOLODECK TERRAIN ENGINE
+           ========================================================= */
+        const canvas = document.getElementById('holodeckCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let yaw = 0.65;
+        let pitch = 0.42;
+        let zoom = 1.0;
+        let autoOrbit = true;
+        let projectionMode = 'wireframe';
+
+        let lidarActive = false;
+        let lidarHeight = 0;
+
+        const GRID_SIZE = 34;
+        const SPAN = 2.6;
+        const heightGrid = [];
+
+        function computeElevation(nx, nz) {
+            const dMain = Math.sqrt((nx + 0.08) * (nx + 0.08) * 1.15 + (nz - 0.04) * (nz - 0.04) * 1.25);
+            const mainPeak = Math.exp(-dMain * dMain * 3.1) * 1.0;
+
+            const dSub1 = Math.sqrt((nx - 0.58) * (nx - 0.58) * 1.6 + (nz + 0.25) * (nz + 0.25) * 1.5);
+            const subPeak1 = Math.exp(-dSub1 * dSub1 * 4.5) * 0.62;
+
+            const dSub2 = Math.sqrt((nx + 0.65) * (nx + 0.65) * 1.7 + (nz + 0.42) * (nz + 0.42) * 1.6);
+            const subPeak2 = Math.exp(-dSub2 * dSub2 * 5.0) * 0.52;
+
+            const ridge1 = Math.abs(Math.sin(nx * 5.2 + nz * 2.1)) * 0.085;
+            const ridge2 = Math.abs(Math.cos(nx * 3.1 - nz * 4.6)) * 0.065;
+            const falloff = Math.max(0, 1 - Math.sqrt(nx * nx + nz * nz) * 0.62);
+
+            let h = (mainPeak + subPeak1 + subPeak2) - (ridge1 + ridge2) * (0.35 + mainPeak * 0.65) * falloff;
+            h += Math.sin(nx * 11.0) * Math.cos(nz * 11.0) * 0.018 * falloff;
+            return Math.max(0, h);
+        }
+
+        let maxPeak = { x: 0, y: 0, z: 0 };
+        for (let r = 0; r < GRID_SIZE; r++) {
+            const row = [];
+            const nz = (r / (GRID_SIZE - 1)) * 2 - 1;
+            for (let c = 0; c < GRID_SIZE; c++) {
+                const nx = (c / (GRID_SIZE - 1)) * 2 - 1;
+                const h = computeElevation(nx, nz);
+                if (h > maxPeak.y) maxPeak = { x: nx * SPAN, y: h, z: nz * SPAN };
+                row.push({ x: nx * SPAN, y: h, z: nz * SPAN });
+            }
+            heightGrid.push(row);
+        }
+
+        const particles = Array.from({ length: 90 }, () => ({
+            x: (Math.random() - 0.5) * SPAN * 3.2,
+            y: Math.random() * 2.2 - 0.1,
+            z: (Math.random() - 0.5) * SPAN * 3.2,
+            speed: 0.4 + Math.random() * 0.9,
+            size: 1 + Math.random() * 1.8
+        }));
+
+        let isDragging = false;
+        let dragMoved = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        canvas.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            dragMoved = false;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+
+            yaw -= dx * 0.0065;
+            pitch = Math.max(0.16, Math.min(1.18, pitch + dy * 0.0055));
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (isDragging && !dragMoved) triggerLidarScan();
+            isDragging = false;
+        });
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            zoom = Math.max(0.65, Math.min(1.85, zoom - e.deltaY * 0.0008));
+        }, { passive: false });
+
+        function setProjectionMode(mode) {
+            projectionMode = mode;
+            ['wireframe', 'contours', 'hologram'].forEach(m => {
+                const btn = document.getElementById(`mode${m.charAt(0).toUpperCase() + m.slice(1)}`);
+                if (btn) {
+                    btn.className = m === mode
+                        ? 'px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono bg-sky-500/25 text-sky-300 border border-sky-400/40 transition-all cursor-pointer'
+                        : 'px-2.5 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-mono text-slate-400 hover:text-white transition-all cursor-pointer';
+                }
+            });
+        }
+
+        function toggleAutoOrbit() {
+            autoOrbit = !autoOrbit;
+            const btn = document.getElementById('btnAutoOrbit');
+            btn.className = autoOrbit
+                ? 'px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-mono bg-sky-500/20 text-sky-300 border border-sky-400/35 hover:bg-sky-500/30 transition-all flex items-center gap-1.5 cursor-pointer'
+                : 'px-3 py-1.5 rounded-xl text-[10px] sm:text-[11px] font-mono bg-slate-800/70 text-slate-400 border border-slate-700 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer';
+        }
+
+        function triggerLidarScan() {
+            lidarActive = true;
+            lidarHeight = 0;
+            const pill = document.getElementById('lidarStatusPill');
+            if (pill) pill.classList.remove('opacity-0');
+        }
+
+        function project3D(x, y, z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX) {
+            const wx = x + swayX * y;
+            const x1 = wx * cosY - z * sinY;
+            const z1 = wx * sinY + z * cosY;
+            const y2 = y * cosP - z1 * sinP;
+            const z2 = y * sinP + z1 * cosP;
+
+            const camDist = 6.2 / zoom;
+            const zFinal = z2 + camDist;
+            if (zFinal <= 0.2) return null;
+
+            const scale = fov / zFinal;
+            return { x: cx + x1 * scale, y: cy - y2 * scale, z: zFinal, scale };
+        }
+
+        let time = 0;
+
+        function renderHolodeck() {
+            time += 0.016;
+            const theme = resolveActiveTheme();
+
+            if (autoOrbit && !isDragging) yaw += 0.0022;
+
+            if (lidarActive) {
+                lidarHeight += 0.0085;
+                if (lidarHeight > 1.08) {
+                    lidarActive = false;
+                    const pill = document.getElementById('lidarStatusPill');
+                    if (pill) pill.classList.add('opacity-0');
+                }
+            }
+
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+            bgGrad.addColorStop(0, theme.skyTop);
+            bgGrad.addColorStop(1, theme.skyBottom);
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            const cx = width * 0.5;
+            const cy = height * 0.52;
+            const glowGrad = ctx.createRadialGradient(cx, cy - 40, 20, cx, cy, Math.max(width, height) * 0.55);
+            glowGrad.addColorStop(0, theme.glow);
+            glowGrad.addColorStop(1, 'transparent');
+            ctx.fillStyle = glowGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            const fov = Math.min(width, height) * 1.15;
+            const cosY = Math.cos(yaw);
+            const sinY = Math.sin(yaw);
+            const cosP = Math.cos(pitch);
+            const sinP = Math.sin(pitch);
+
+            const swayX = Math.sin(time * (1.1 + windKmh * 0.045)) * liveTelemetry.shearFactor * 0.055;
+            const altRatio = simAltitude / 8848;
+            const elevScale = 0.35 + altRatio * 1.3;
+
+            // Holographic Floor Grid
+            ctx.strokeStyle = theme.gridColor;
+            ctx.lineWidth = 1;
+            const floorSteps = 10;
+            const floorSpan = SPAN * 1.28;
+            ctx.beginPath();
+            for (let i = 0; i <= floorSteps; i++) {
+                const t = (i / floorSteps) * 2 - 1;
+                const p1 = project3D(t * floorSpan, -0.02, -floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0);
+                const p2 = project3D(t * floorSpan, -0.02, floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0);
+                if (p1 && p2) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); }
+                const p3 = project3D(-floorSpan, -0.02, t * floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0);
+                const p4 = project3D(floorSpan, -0.02, t * floorSpan, cosY, sinY, cosP, sinP, fov, cx, cy, 0);
+                if (p3 && p4) { ctx.moveTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); }
+            }
+            ctx.stroke();
+
+            // Project Terrain Vertices
+            const projGrid = [];
+            for (let r = 0; r < GRID_SIZE; r++) {
+                const row = [];
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    const v = heightGrid[r][c];
+                    const p = project3D(v.x, v.y * elevScale, v.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX);
+                    row.push({ p, h: v.y });
+                }
+                projGrid.push(row);
+            }
+
+            const pulseWave = (time * 0.42) % 1.1;
+            const lidarJitter = lidarActive ? (Math.sin(time * 38) * (liveTelemetry.lidarDriftM * 0.012)) : 0;
+
+            if (projectionMode === 'wireframe' || projectionMode === 'hologram') {
+                ctx.lineWidth = projectionMode === 'hologram' ? 1.2 : 1;
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    for (let c = 0; c < GRID_SIZE; c++) {
+                        const curr = projGrid[r][c];
+                        if (!curr.p) continue;
+
+                        const hNorm = Math.min(1, curr.h / (maxPeak.y || 1));
+                        let alpha = 0.12 + hNorm * 0.58;
+                        let strokeRGB = hNorm > 0.55 ? theme.meshSecondary : theme.meshPrimary;
+
+                        if (lidarActive && Math.abs(hNorm - (lidarHeight + lidarJitter)) < 0.07) {
+                            alpha = 0.98;
+                            strokeRGB = '254, 240, 138';
+                        } else if (projectionMode === 'hologram' && Math.abs(hNorm - pulseWave) < 0.09) {
+                            alpha = 0.95;
+                            strokeRGB = '254, 240, 138';
+                        }
+
+                        ctx.strokeStyle = `rgba(${strokeRGB}, ${alpha.toFixed(2)})`;
+                        ctx.beginPath();
+                        if (c < GRID_SIZE - 1 && projGrid[r][c + 1].p) {
+                            ctx.moveTo(curr.p.x, curr.p.y);
+                            ctx.lineTo(projGrid[r][c + 1].p.x, projGrid[r][c + 1].p.y);
+                        }
+                        if (r < GRID_SIZE - 1 && projGrid[r + 1][c].p) {
+                            ctx.moveTo(curr.p.x, curr.p.y);
+                            ctx.lineTo(projGrid[r + 1][c].p.x, projGrid[r + 1][c].p.y);
+                        }
+                        ctx.stroke();
+                    }
+                }
+            } else {
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    for (let c = 0; c < GRID_SIZE; c++) {
+                        const curr = projGrid[r][c];
+                        if (!curr.p) continue;
+                        const hNorm = Math.min(1, curr.h / (maxPeak.y || 1));
+                        const contourBand = (hNorm * 14) % 1;
+                        if (contourBand < 0.22 || hNorm > 0.85) {
+                            const isScan = lidarActive && Math.abs(hNorm - lidarHeight) < 0.07;
+                            ctx.fillStyle = isScan
+                                ? theme.scanColor
+                                : `rgba(${hNorm > 0.5 ? theme.meshSecondary : theme.meshPrimary}, ${(0.28 + hNorm * 0.65).toFixed(2)})`;
+                            const rad = isScan ? 2.6 : 1.1 + hNorm * 1.4;
+                            ctx.beginPath();
+                            ctx.arc(curr.p.x, curr.p.y, rad, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+            }
+
+            // Summit Beacon with Dynamic Altitude Readout & Wind Sway
+            const peakP = project3D(maxPeak.x, maxPeak.y * elevScale, maxPeak.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX);
+            if (peakP) {
+                const beaconSwayX = Math.sin(time * (2.2 + windKmh * 0.05)) * (4 + liveTelemetry.shearFactor * 16);
+                const bx = peakP.x + beaconSwayX;
+                const pulse = 1 + Math.sin(time * 4.5) * 0.35;
+                ctx.strokeStyle = theme.beacon;
+                ctx.lineWidth = 1.5;
+                ctx.globalAlpha = 0.55;
+                ctx.beginPath();
+                ctx.arc(bx, peakP.y, 8 * pulse, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+
+                ctx.fillStyle = theme.beacon;
+                ctx.shadowColor = theme.beacon;
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.arc(bx, peakP.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(peakP.x, peakP.y - 6);
+                ctx.lineTo(bx, peakP.y - 34);
+                ctx.stroke();
+
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#FEF08A';
+                const beaconLabel = `${simAltitude.toLocaleString(currentLang === 'sv' ? 'sv-SE' : 'en-US')} m`;
+                ctx.fillText(beaconLabel, bx + 8, peakP.y - 28);
+            }
+
+            // Wind-driven 3D Atmospheric Particles with Gust Turbulence
+            const windSpeedFactor = 0.004 + (windKmh / 160) * 0.065;
+            ctx.fillStyle = theme.particleColor;
+            particles.forEach((pt, idx) => {
+                const gustWave = Math.sin(time * 2.8 + idx) * liveTelemetry.turbulence * 0.012;
+                pt.x += windSpeedFactor * pt.speed + gustWave;
+                pt.y += Math.cos(time * 1.9 + idx * 0.7) * liveTelemetry.turbulence * 0.0045;
+                if (pt.x > SPAN * 1.6) pt.x = -SPAN * 1.6;
+                if (pt.y > 2.2) pt.y = -0.1;
+                if (pt.y < -0.1) pt.y = 2.2;
+                const p = project3D(pt.x, pt.y, pt.z, cosY, sinY, cosP, sinP, fov, cx, cy, swayX * 0.6);
+                if (p) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, pt.size * Math.min(1.4, p.scale * 0.003), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            requestAnimationFrame(renderHolodeck);
+        }
+
+        /* =========================================================
+           7. MODAL & CONTACT FORM HANDLER
            ========================================================= */
         let activeModalId = null;
 
@@ -603,821 +1535,13 @@
         }
 
         function handleBackdropClick(event, modalId) {
-            if (event.target.id === modalId) {
-                closeModal(modalId);
-            }
+            if (event.target.id === modalId) closeModal(modalId);
         }
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && activeModalId) {
-                closeModal(activeModalId);
-            }
+            if (e.key === 'Escape' && activeModalId) closeModal(activeModalId);
         });
 
-        /* =========================================================
-           TRANSLATION DICTIONARY (SV / EN)
-           ========================================================= */
-        const translations = {
-            sv: {
-                nav_sub: "High Altitude Vision",
-                nav_binoculars: "Kikarläge",
-                nav_climb: "Klättra (8848m)",
-                nav_contact: "Kontakt",
-                theme_auto: "Auto",
-                theme_dawn: "Gryning",
-                theme_summer: "Sommar",
-                theme_aurora: "Norrsken",
-                theme_grid: "Horisont",
-                hero_badge: "HÖJD: 8 848 M ÖVER HAVET",
-                hero_title1: "Nå Nya Höjder",
-                hero_title2: "Med precision",
-                hero_subtitle: "Välkommen till toppen. Vi kombinerar höghöjdsinspiration, digital elegans och nyskapande idéer för projekt som vill nå hela vägen upp.",
-                hero_btn_explore: "Utforska med kikare",
-                hero_treasures_label: "Gömda skatter:",
-                hero_streak_label: "Daglig streak:",
-                hero_scroll: "DAGENS EXPEDITION",
-                exp_tag: "DAGLIG EXPEDITION • 8 848M MÅL",
-                exp_title: "Dagens Bestigning",
-                exp_camp_label: "BASLÄGER / NIVÅ",
-                exp_next_reset: "NÄSTA SLÄPP",
-                exp_share_btn: "Dela resultat",
-                exp_meter_label: "Dagens ackumulerade höjd:",
-                q1_title: "Kikarspaning",
-                q1_desc: "Aktivera kikaren och hitta minst en gömd skatt på berget.",
-                q1_cta: "Öppna kikaren",
-                q2_title: "Dagens Höjdduell",
-                q2_desc: "Få minst 3 av 5 rätt på dagens höjd- och toppjämförelser.",
-                q2_cta: "Starta Höjdduellen",
-                q3_title: "Toppbestigning",
-                q3_desc: "Klättra hela vägen till 8 848 m i dagens klättringsspel.",
-                q3_cta: "Starta Klättring",
-                duel_tag: "DAGLIGT FORMAT • HÖJD DUELL",
-                duel_title: "Vilken Topp Eller Plats Ligger Högst?",
-                duel_desc: "5 dagliga dueller genererade från dagens datum. Välj alternativet med högst höjd över havet.",
-                duel_prompt: "Välj A eller B för att starta dagens runda.",
-                duel_replay: "Spela om dagens duell",
-                game_tag: "MINISPEL • SUMMIT ASCENT",
-                game_title: "Klättra till 8 848 Meter",
-                game_desc: "Klicka på knappen eller tryck på SPACEBAR för att nå toppen. Passera lägren på vägen för unika belöningar!",
-                game_current_alt: "Aktuell Höjd:",
-                game_time: "TID",
-                game_btn_climb: "KLÄTTRA!",
-                game_record: "BÄSTA TID",
-                game_reset: "Nollställ klättring",
-                contact_tag: "KONTAKT • EPOST",
-                contact_title: "Hör Av Dig",
-                contact_desc: "Skicka ett meddelande direkt genom formuläret nedan.",
-                form_name: "Ditt Namn",
-                form_email: "E-postadress",
-                form_msg: "Meddelande",
-                form_send: "Skicka Meddelande",
-                form_success: "Tack! Ditt meddelande har skickats. Vi återkommer snart.",
-                form_placeholder_name: "t.ex. Anna Andersson",
-                form_placeholder_email: "anna@foretag.se",
-                form_placeholder_msg: "Berätta om ditt projekt eller ställ en fråga...",
-                footer_rights: "Alla rättigheter förbehållna.",
-                footer_elev: "Höjd: 8 848m"
-            },
-            en: {
-                nav_sub: "High Altitude Vision",
-                nav_binoculars: "Binoculars Mode",
-                nav_climb: "Climb (8848m)",
-                nav_contact: "Contact",
-                theme_auto: "Auto",
-                theme_dawn: "Dawn",
-                theme_summer: "Summer",
-                theme_aurora: "Aurora",
-                theme_grid: "Horizon",
-                hero_badge: "ELEVATION: 8,848M ABOVE SEA LEVEL",
-                hero_title1: "Reach New Heights",
-                hero_title2: "With Precision",
-                hero_subtitle: "Welcome to the summit. Combining high-altitude inspiration, digital elegance, and innovative ideas for projects aiming all the way to the top.",
-                hero_btn_explore: "Explore with Binoculars",
-                hero_treasures_label: "Hidden Treasures:",
-                hero_streak_label: "Daily Streak:",
-                hero_scroll: "TODAY'S EXPEDITION",
-                exp_tag: "DAILY EXPEDITION • 8,848M GOAL",
-                exp_title: "Today's Ascent",
-                exp_camp_label: "BASECAMP / TIER",
-                exp_next_reset: "NEXT DROP",
-                exp_share_btn: "Share result",
-                exp_meter_label: "Today's accumulated elevation:",
-                q1_title: "Binocular Recon",
-                q1_desc: "Enable binoculars and spot at least one hidden treasure on the ridge.",
-                q1_cta: "Open binoculars",
-                q2_title: "Daily Elevation Duel",
-                q2_desc: "Score at least 3 of 5 on today's altitude & summit matchups.",
-                q2_cta: "Start Elevation Duel",
-                q3_title: "Summit Climb",
-                q3_desc: "Reach 8,848 m in today's summit climbing game.",
-                q3_cta: "Start Climb",
-                duel_tag: "DAILY FORMAT • ELEVATION DUEL",
-                duel_title: "Which Peak Or Place Is Higher?",
-                duel_desc: "5 daily matchups seeded by today's date. Pick the higher elevation above sea level.",
-                duel_prompt: "Choose A or B to start today's round.",
-                duel_replay: "Replay today's duel",
-                game_tag: "MINIGAME • SUMMIT ASCENT",
-                game_title: "Climb to 8,848 Meters",
-                game_desc: "Click the button or hit your SPACEBAR to reach the summit. Pass camps along the way for unique rewards!",
-                game_current_alt: "Current Altitude:",
-                game_time: "TIME",
-                game_btn_climb: "CLIMB UP!",
-                game_record: "BEST RECORD",
-                game_reset: "Reset Climb",
-                contact_tag: "CONTACT • EMAIL",
-                contact_title: "Get in Touch",
-                contact_desc: "Send a message directly through the form below.",
-                form_name: "Your Name",
-                form_email: "Email Address",
-                form_msg: "Message",
-                form_send: "Send Message",
-                form_success: "Thank you! Your message has been sent. We'll get back to you soon.",
-                form_placeholder_name: "e.g. John Doe",
-                form_placeholder_email: "john@company.com",
-                form_placeholder_msg: "Tell us about your project or ask a question...",
-                footer_rights: "All rights reserved.",
-                footer_elev: "Elevation: 8,848m"
-            }
-        };
-
-        let currentLang = localStorage.getItem('8848_lang') || 'sv';
-
-        function setLanguage(lang) {
-            currentLang = lang;
-            localStorage.setItem('8848_lang', lang);
-            document.documentElement.lang = lang;
-
-            ['sv', 'en'].forEach(l => {
-                const btn = document.getElementById(`lang${l.charAt(0).toUpperCase() + l.slice(1)}`);
-                if (btn) {
-                    if (l === lang) {
-                        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-300 border border-sky-400/30 transition-all cursor-pointer';
-                    } else {
-                        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition-all cursor-pointer';
-                    }
-                }
-            });
-
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (translations[lang][key]) {
-                    el.textContent = translations[lang][key];
-                }
-            });
-
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-                const key = el.getAttribute('data-i18n-placeholder');
-                if (translations[lang][key]) {
-                    el.placeholder = translations[lang][key];
-                }
-            });
-
-            updateExpeditionUI();
-            renderDuelRound();
-        }
-
-        /* =========================================================
-           DAILY SEED, PERSPECTIVE & STREAK ENGINE
-           ========================================================= */
-        function getTodayKey() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function getYesterdayKey() {
-            const yday = new Date(Date.now() - 86400000);
-            const y = yday.getFullYear();
-            const m = String(yday.getMonth() + 1).padStart(2, '0');
-            const d = String(yday.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function hashString(str) {
-            let h = 2166136261 >>> 0;
-            for (let i = 0; i < str.length; i++) {
-                h ^= str.charCodeAt(i);
-                h = Math.imul(h, 16777619);
-            }
-            return h >>> 0;
-        }
-
-        function mulberry32(seed) {
-            return function() {
-                let t = seed += 0x6D2B79F5;
-                t = Math.imul(t ^ t >>> 15, t | 1);
-                t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-                return ((t ^ t >>> 14) >>> 0) / 4294967296;
-            };
-        }
-
-        const DAILY_PERSPECTIVES = {
-            sv: [
-                "Dagens perspektiv: På 8 848 meters höjd är lufttrycket ungefär en tredjedel av vid havsnivå.",
-                "Dagens perspektiv: Små, konsekventa steg varje dag slår sällsynta ryck – även i tunn luft.",
-                "Dagens perspektiv: Sikten från en hög kam handlar lika mycket om timing som om riktning.",
-                "Dagens perspektiv: Varje basläger är ett bevis på att du redan tagit dig hit."
-            ],
-            en: [
-                "Daily perspective: At 8,848 m, air pressure is roughly one-third of sea level.",
-                "Daily perspective: Steady daily steps beat occasional bursts – even in thin air.",
-                "Daily perspective: Visibility from a high ridge is as much about timing as direction.",
-                "Daily perspective: Every basecamp proves how far you have already climbed."
-            ]
-        };
-
-        const TODAY_KEY = getTodayKey();
-        const dailyRng = mulberry32(hashString(`8848-${TODAY_KEY}`));
-
-        let expeditionState = JSON.parse(localStorage.getItem('8848_expedition_v1') || 'null') || {
-            dayKey: TODAY_KEY,
-            streak: 0,
-            lastActiveDay: null,
-            quests: { q1: false, q2: false, q3: false },
-            bestDailyTime: null
-        };
-
-        if (expeditionState.dayKey !== TODAY_KEY) {
-            if (expeditionState.lastActiveDay !== getYesterdayKey() && expeditionState.lastActiveDay !== TODAY_KEY) {
-                expeditionState.streak = 0;
-            }
-            expeditionState.dayKey = TODAY_KEY;
-            expeditionState.quests = { q1: false, q2: false, q3: false };
-            expeditionState.bestDailyTime = null;
-            localStorage.setItem('8848_expedition_v1', JSON.stringify(expeditionState));
-        }
-
-        function markDailyActivity(questKey = null) {
-            if (expeditionState.lastActiveDay !== TODAY_KEY) {
-                if (expeditionState.lastActiveDay === getYesterdayKey()) {
-                    expeditionState.streak += 1;
-                } else {
-                    expeditionState.streak = 1;
-                }
-                expeditionState.lastActiveDay = TODAY_KEY;
-            }
-            if (questKey && !expeditionState.quests[questKey]) {
-                expeditionState.quests[questKey] = true;
-            }
-            localStorage.setItem('8848_expedition_v1', JSON.stringify(expeditionState));
-            updateExpeditionUI();
-        }
-
-        function getDailyElevation() {
-            let meters = 0;
-            if (expeditionState.quests.q1) meters += 2500;
-            if (expeditionState.quests.q2) meters += 2848;
-            if (expeditionState.quests.q3) meters += 3500;
-            return Math.min(8848, meters);
-        }
-
-        function getCampRank(meters, streak) {
-            if (meters >= 8848) return currentLang === 'sv' ? `Toppen (8 848m) • Streak ${streak}d` : `Summit (8,848m) • Streak ${streak}d`;
-            if (meters >= 5000) return currentLang === 'sv' ? 'Camp 3 • Hög höjd' : 'Camp 3 • High Camp';
-            if (meters >= 2500) return currentLang === 'sv' ? 'Camp 2 • Framryckning' : 'Camp 2 • Advance';
-            if (streak >= 3) return currentLang === 'sv' ? 'Basläger+ • Rutinerad' : 'Basecamp+ • Veteran';
-            return currentLang === 'sv' ? 'Basecamp' : 'Basecamp';
-        }
-
-        function updateExpeditionUI() {
-            document.getElementById('dailySeedPill').textContent = `SEED: ${TODAY_KEY}`;
-            const pList = DAILY_PERSPECTIVES[currentLang];
-            const pIdx = Math.floor(dailyRng() * pList.length);
-            document.getElementById('expPerspectiveText').textContent = pList[pIdx];
-
-            const meters = getDailyElevation();
-            const pct = (meters / 8848) * 100;
-            document.getElementById('dailyExpeditionMeters').textContent = `${meters.toLocaleString('sv-SE')} / 8 848 m`;
-            document.getElementById('dailyExpeditionBar').style.width = `${pct}%`;
-
-            const streakLabel = currentLang === 'sv'
-                ? `${expeditionState.streak} ${expeditionState.streak === 1 ? 'dag' : 'dagar'}`
-                : `${expeditionState.streak} ${expeditionState.streak === 1 ? 'day' : 'days'}`;
-            document.getElementById('heroStreakDisplay').textContent = streakLabel;
-            document.getElementById('campRankDisplay').textContent = getCampRank(meters, expeditionState.streak);
-
-            const questMap = [
-                { id: 1, done: expeditionState.quests.q1 },
-                { id: 2, done: expeditionState.quests.q2 },
-                { id: 3, done: expeditionState.quests.q3 }
-            ];
-            questMap.forEach(q => {
-                const badge = document.getElementById(`questBadge${q.id}`);
-                const card = document.getElementById(`questCard${q.id}`);
-                if (badge && card) {
-                    if (q.done) {
-                        badge.textContent = currentLang === 'sv' ? 'KLAR' : 'DONE';
-                        badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-                        card.classList.add('border-emerald-500/30');
-                    } else {
-                        badge.textContent = 'OPEN';
-                        badge.className = 'px-2 py-0.5 rounded bg-slate-800 text-slate-400';
-                        card.classList.remove('border-emerald-500/30');
-                    }
-                }
-            });
-        }
-
-        function updateMidnightCountdown() {
-            const now = new Date();
-            const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-            const diff = Math.max(0, midnight - now);
-            const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
-            const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-            const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-            const el = document.getElementById('midnightCountdown');
-            if (el) el.textContent = `${h}:${m}:${s}`;
-        }
-
-        setInterval(updateMidnightCountdown, 1000);
-        updateMidnightCountdown();
-
-        function shareDailyResult() {
-            const meters = getDailyElevation();
-            const qBlocks = [
-                expeditionState.quests.q1 ? '🟩' : '⬜',
-                expeditionState.quests.q2 ? '🟩' : '⬜',
-                expeditionState.quests.q3 ? '🟩' : '⬜'
-            ].join('');
-            const timePart = expeditionState.bestDailyTime ? ` | ⏱️ ${expeditionState.bestDailyTime}s` : '';
-            const text = currentLang === 'sv'
-                ? `🏔️ 8848.nu (${TODAY_KEY})\n${qBlocks} ${meters.toLocaleString('sv-SE')} / 8 848 m${timePart} | 🔥 ${expeditionState.streak}d streak`
-                : `🏔️ 8848.nu (${TODAY_KEY})\n${qBlocks} ${meters.toLocaleString('en-US')} / 8,848 m${timePart} | 🔥 ${expeditionState.streak}d streak`;
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => {
-                    showToast(
-                        currentLang === 'sv' ? 'Resultat kopierat!' : 'Result copied!',
-                        currentLang === 'sv' ? 'Redo att klistra in i chatt eller grupp.' : 'Ready to paste into chat or group.',
-                        'success'
-                    );
-                });
-            } else {
-                showToast('8848.nu', text, 'info');
-            }
-        }
-
-        /* =========================================================
-           DAILY ELEVATION DUEL (24 LOCATIONS, 5 SEEDED ROUNDS)
-           ========================================================= */
-        const ELEVATION_LOCATIONS = [
-            { name: 'Mount Everest', elev: 8848, regionSv: 'Himalaya', regionEn: 'Himalayas' },
-            { name: 'K2', elev: 8611, regionSv: 'Karakoram', regionEn: 'Karakoram' },
-            { name: 'Kangchenjunga', elev: 8586, regionSv: 'Himalaya', regionEn: 'Himalayas' },
-            { name: 'Makalu', elev: 8485, regionSv: 'Himalaya', regionEn: 'Himalayas' },
-            { name: 'Cho Oyu', elev: 8188, regionSv: 'Himalaya', regionEn: 'Himalayas' },
-            { name: 'Aconcagua', elev: 6961, regionSv: 'Anderna', regionEn: 'Andes' },
-            { name: 'Denali', elev: 6190, regionSv: 'Alaska', regionEn: 'Alaska' },
-            { name: 'Kilimanjaro', elev: 5895, regionSv: 'Tanzania', regionEn: 'Tanzania' },
-            { name: 'Mount Elbrus', elev: 5642, regionSv: 'Kaukasus', regionEn: 'Caucasus' },
-            { name: 'Mont Blanc', elev: 4808, regionSv: 'Alperna', regionEn: 'Alps' },
-            { name: 'Matterhorn', elev: 4478, regionSv: 'Schweiz / Italien', regionEn: 'Switzerland / Italy' },
-            { name: 'Fuji', elev: 3776, regionSv: 'Japan', regionEn: 'Japan' },
-            { name: 'Galdhøpiggen', elev: 2469, regionSv: 'Jotunheimen, Norge', regionEn: 'Jotunheimen, Norway' },
-            { name: 'Glittertind', elev: 2452, regionSv: 'Jotunheimen, Norge', regionEn: 'Jotunheimen, Norway' },
-            { name: 'Kebnekaise Sydtoppen', elev: 2096, regionSv: 'Lappland, Sverige', regionEn: 'Lapland, Sweden' },
-            { name: 'Sarektjåkkå Stortoppen', elev: 2089, regionSv: 'Sarek, Sverige', regionEn: 'Sarek, Sweden' },
-            { name: 'Akka Stortoppen', elev: 2016, regionSv: 'Lappland, Sverige', regionEn: 'Lapland, Sweden' },
-            { name: 'Sulitelma (Stortoppen)', elev: 1860, regionSv: 'Svensk-norska gränsen', regionEn: 'Swedish-Norwegian border' },
-            { name: 'Helags', elev: 1796, regionSv: 'Härjedalen, Sverige', regionEn: 'Härjedalen, Sweden' },
-            { name: 'Åreskutan', elev: 1420, regionSv: 'Jämtland, Sverige', regionEn: 'Jämtland, Sweden' },
-            { name: 'Burj Khalifa', elev: 828, regionSv: 'Dubai (byggnadshöjd)', regionEn: 'Dubai (building height)' },
-            { name: 'Zugspitze', elev: 2962, regionSv: 'Wetterstein, Tyskland / Österrike', regionEn: 'Wetterstein, Germany / Austria' },
-            { name: 'Pico del Teide', elev: 3715, regionSv: 'Teneriffa', regionEn: 'Tenerife' },
-            { name: 'Table Mountain', elev: 1085, regionSv: 'Kapstaden, Sydafrika', regionEn: 'Cape Town, South Africa' }
-        ];
-
-        function buildDailyDuelRounds() {
-            const rng = mulberry32(hashString(`duel-${TODAY_KEY}`));
-            const rounds = [];
-            for (let i = 0; i < 5; i++) {
-                const idxA = Math.floor(rng() * ELEVATION_LOCATIONS.length);
-                let idxB = Math.floor(rng() * (ELEVATION_LOCATIONS.length - 1));
-                if (idxB >= idxA) idxB += 1;
-                rounds.push([ELEVATION_LOCATIONS[idxA], ELEVATION_LOCATIONS[idxB]]);
-            }
-            return rounds;
-        }
-
-        const dailyDuelRounds = buildDailyDuelRounds();
-        let duelRoundIdx = 0;
-        let duelScore = 0;
-        let duelFinished = false;
-
-        function renderDuelRound() {
-            const roundLabel = document.getElementById('duelRoundLabel');
-            const scoreLabel = document.getElementById('duelScoreLabel');
-            const summary = document.getElementById('duelSummary');
-            if (!roundLabel || !scoreLabel) return;
-
-            scoreLabel.textContent = currentLang === 'sv' ? `POÄNG: ${duelScore} / 5` : `SCORE: ${duelScore} / 5`;
-
-            if (duelFinished || duelRoundIdx >= dailyDuelRounds.length) {
-                roundLabel.textContent = currentLang === 'sv' ? 'SLUT' : 'DONE';
-                summary.classList.remove('hidden');
-                return;
-            }
-
-            summary.classList.add('hidden');
-            roundLabel.textContent = currentLang === 'sv' ? `RONDA ${duelRoundIdx + 1} / 5` : `ROUND ${duelRoundIdx + 1} / 5`;
-
-            const [a, b] = dailyDuelRounds[duelRoundIdx];
-            document.getElementById('duelNameA').textContent = a.name;
-            document.getElementById('duelRegionA').textContent = currentLang === 'sv' ? a.regionSv : a.regionEn;
-            document.getElementById('duelNameB').textContent = b.name;
-            document.getElementById('duelRegionB').textContent = currentLang === 'sv' ? b.regionSv : b.regionEn;
-        }
-
-        function answerDuel(choiceIdx) {
-            if (duelFinished || duelRoundIdx >= dailyDuelRounds.length) return;
-            const [a, b] = dailyDuelRounds[duelRoundIdx];
-            const picked = choiceIdx === 0 ? a : b;
-            const other = choiceIdx === 0 ? b : a;
-            const correct = picked.elev >= other.elev;
-
-            if (correct) duelScore += 1;
-
-            const fb = document.getElementById('duelFeedback');
-            fb.textContent = currentLang === 'sv'
-                ? `${correct ? '✓ Rätt!' : '✕ Inte riktigt.'} ${a.name} (${a.elev.toLocaleString('sv-SE')} m) vs ${b.name} (${b.elev.toLocaleString('sv-SE')} m)`
-                : `${correct ? '✓ Correct!' : '✕ Not quite.'} ${a.name} (${a.elev.toLocaleString('en-US')} m) vs ${b.name} (${b.elev.toLocaleString('en-US')} m)`;
-
-            duelRoundIdx += 1;
-            markDailyActivity(duelScore >= 3 ? 'q2' : null);
-
-            if (duelRoundIdx >= dailyDuelRounds.length) {
-                duelFinished = true;
-                if (duelScore >= 3) {
-                    markDailyActivity('q2');
-                    showToast(
-                        currentLang === 'sv' ? 'Höjdduell avklarad!' : 'Elevation Duel cleared!',
-                        currentLang === 'sv' ? `Du fick ${duelScore}/5 rätt (+2 848 m).` : `You scored ${duelScore}/5 (+2,848 m).`,
-                        'success'
-                    );
-                }
-            }
-            renderDuelRound();
-        }
-
-        function resetDailyDuel() {
-            duelRoundIdx = 0;
-            duelScore = 0;
-            duelFinished = false;
-            document.getElementById('duelFeedback').textContent = translations[currentLang].duel_prompt;
-            renderDuelRound();
-        }
-
-        /* =========================================================
-           1. CANVAS ATMOSPHERES & GRAVITATIONAL PHYSICS ENGINE
-           ========================================================= */
-        const canvas = document.getElementById('bgCanvas');
-        const ctx = canvas.getContext('2d');
-
-        let width = window.innerWidth;
-        let height = window.innerHeight;
-        let currentThemeMode = 'auto';
-        let pointer = { x: width * 0.5, y: height * 0.5, active: false };
-
-        const THEME_PALETTES = {
-            dawn: {
-                skyTop: '#080C1E',
-                skyBottom: '#261226',
-                glow: 'rgba(245, 158, 11, 0.16)',
-                particleColor: 'rgba(251, 191, 36, 0.6)',
-                lineColor: 'rgba(251, 191, 36, 0.1)',
-                grid: false,
-                accent: '#FBBF24',
-                beacon: '#FEF08A'
-            },
-            summer: {
-                skyTop: '#040A18',
-                skyBottom: '#0A1E38',
-                glow: 'rgba(56, 189, 248, 0.16)',
-                particleColor: 'rgba(56, 189, 248, 0.6)',
-                lineColor: 'rgba(56, 189, 248, 0.12)',
-                grid: false,
-                accent: '#38BDF8',
-                beacon: '#FEF08A'
-            },
-            aurora: {
-                skyTop: '#03060E',
-                skyBottom: '#061324',
-                glow: 'rgba(16, 185, 129, 0.16)',
-                particleColor: 'rgba(52, 211, 153, 0.65)',
-                lineColor: 'rgba(52, 211, 153, 0.1)',
-                grid: false,
-                accent: '#2DD4BF',
-                beacon: '#FEF08A'
-            },
-            grid: {
-                skyTop: '#04040A',
-                skyBottom: '#0F061A',
-                glow: 'rgba(236, 72, 153, 0.18)',
-                particleColor: 'rgba(236, 72, 153, 0.7)',
-                lineColor: 'rgba(236, 72, 153, 0.18)',
-                grid: true,
-                accent: '#F472B6',
-                beacon: '#67E8F9'
-            }
-        };
-
-        function resolveActiveTheme() {
-            if (currentThemeMode !== 'auto') return THEME_PALETTES[currentThemeMode] || THEME_PALETTES.aurora;
-            const hour = new Date().getHours();
-            if (hour >= 5 && hour < 9) return THEME_PALETTES.dawn;
-            if (hour >= 9 && hour < 17) return THEME_PALETTES.summer;
-            return THEME_PALETTES.aurora;
-        }
-
-        function setThemeMode(mode, notify = false) {
-            currentThemeMode = mode;
-            ['auto', 'dawn', 'summer', 'aurora', 'grid'].forEach(m => {
-                const btn = document.getElementById(`theme${m.charAt(0).toUpperCase() + m.slice(1)}`);
-                if (btn) {
-                    if (m === mode) {
-                        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-mono bg-sky-500/20 text-sky-300 border border-sky-400/30 transition-all cursor-pointer';
-                    } else {
-                        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-mono text-slate-400 hover:text-white transition-all cursor-pointer';
-                    }
-                }
-            });
-            const active = resolveActiveTheme();
-            updateDynamicFavicon(active.accent, active.beacon);
-            if (notify) {
-                const modeLabel = translations[currentLang][`theme_${mode}`] || mode;
-                showToast(
-                    currentLang === 'sv' ? 'Atmosfär uppdaterad' : 'Atmosphere updated',
-                    currentLang === 'sv' ? `Läge ändrat till: ${modeLabel}` : `Mode switched to: ${modeLabel}`,
-                    'info'
-                );
-            }
-        }
-
-        setThemeMode('auto', false);
-
-        let particles = Array.from({ length: 110 }, () => ({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.4,
-            vy: (Math.random() - 0.5) * 0.4,
-            size: Math.random() * 2 + 1
-        }));
-
-        function resizeCanvas() {
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            width = window.innerWidth;
-            height = window.innerHeight;
-            canvas.width = width * dpr;
-            canvas.height = height * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        window.addEventListener('mousemove', (e) => {
-            pointer.x = e.clientX;
-            pointer.y = e.clientY;
-            pointer.active = true;
-        });
-
-        window.addEventListener('touchmove', (e) => {
-            if (e.touches[0]) {
-                pointer.x = e.touches[0].clientX;
-                pointer.y = e.touches[0].clientY;
-                pointer.active = true;
-            }
-        }, { passive: true });
-
-        let tick = 0;
-        let currentAltitude = 0;
-
-        function renderLoop() {
-            tick += 0.012;
-            const theme = resolveActiveTheme();
-
-            const grad = ctx.createLinearGradient(0, 0, 0, height);
-            grad.addColorStop(0, theme.skyTop);
-            grad.addColorStop(1, theme.skyBottom);
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, width, height);
-
-            const gx = pointer.active ? pointer.x : width * 0.5;
-            const gy = pointer.active ? pointer.y : height * 0.4;
-            const radial = ctx.createRadialGradient(gx, gy, 10, gx, gy, width * 0.55);
-            radial.addColorStop(0, theme.glow);
-            radial.addColorStop(1, 'transparent');
-            ctx.fillStyle = radial;
-            ctx.fillRect(0, 0, width, height);
-
-            if (theme.grid) {
-                ctx.strokeStyle = theme.lineColor;
-                ctx.lineWidth = 1;
-                const horizon = height * 0.65;
-                for (let i = -12; i <= 12; i++) {
-                    ctx.beginPath();
-                    ctx.moveTo(width * 0.5 + i * 45, horizon);
-                    ctx.lineTo(width * 0.5 + i * 240, height);
-                    ctx.stroke();
-                }
-            }
-
-            const climbShift = (currentAltitude / 8848) * 35;
-            ctx.strokeStyle = theme.lineColor;
-            ctx.lineWidth = 1.2;
-            for (let l = 0; l < 4; l++) {
-                ctx.beginPath();
-                const baseY = height * (0.62 + l * 0.08) - climbShift * 0.4;
-                for (let x = 0; x <= width; x += 35) {
-                    const ny = baseY + Math.sin(x * 0.0035 + tick + l) * 22 + Math.cos(x * 0.007 - tick * 0.4) * 12;
-                    if (x === 0) ctx.moveTo(x, ny);
-                    else ctx.lineTo(x, ny);
-                }
-                ctx.stroke();
-            }
-
-            ctx.fillStyle = theme.particleColor;
-            particles.forEach(p => {
-                const dx = pointer.x - p.x;
-                const dy = pointer.y - p.y;
-                const distSq = Math.max(1200, dx * dx + dy * dy);
-                const pull = 16000 / distSq;
-                p.vx += (dx / Math.sqrt(distSq)) * pull * 0.0035;
-                p.vy += (dy / Math.sqrt(distSq)) * pull * 0.0035;
-
-                p.vx *= 0.97;
-                p.vy *= 0.97;
-                p.x += p.vx;
-                p.y += p.vy;
-
-                if (p.x < 0) p.x = width;
-                if (p.x > width) p.x = 0;
-                if (p.y < 0) p.y = height;
-                if (p.y > height) p.y = 0;
-
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            requestAnimationFrame(renderLoop);
-        }
-
-        window.addEventListener('load', () => {
-            renderLoop();
-        });
-
-        /* =========================================================
-           2. BINOCULARS MODE
-           ========================================================= */
-        let binocularsActive = false;
-
-        function toggleBinoculars() {
-            binocularsActive = !binocularsActive;
-            const btn = document.getElementById('btnBinoculars');
-            
-            if (binocularsActive) {
-                document.body.classList.add('binoculars-active');
-                btn.classList.add('bg-sky-500', 'text-slate-950', 'border-sky-400');
-                markDailyActivity(null);
-                showToast(currentLang === 'sv' ? 'Kikarläge Aktiverat' : 'Binoculars Mode Enabled', currentLang === 'sv' ? 'Svep med musen över berget för att finna skatter!' : 'Move your mouse over the mountain to find hidden treasures!', 'info');
-            } else {
-                document.body.classList.remove('binoculars-active');
-                btn.classList.remove('bg-sky-500', 'text-slate-950', 'border-sky-400');
-            }
-        }
-
-        document.addEventListener('mousemove', (e) => {
-            if (!binocularsActive) return;
-            document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
-            document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
-        });
-
-        /* =========================================================
-           3. EASTER EGG DISCOVERY
-           ========================================================= */
-        const discoveredEggs = new Set();
-
-        function discoverEgg(id, title, desc) {
-            if (discoveredEggs.has(id)) return;
-
-            discoveredEggs.add(id);
-            document.getElementById('eggProgress').textContent = `${discoveredEggs.size} / 4 ${currentLang === 'sv' ? 'Hittade' : 'Found'}`;
-            markDailyActivity('q1');
-
-            const targetEl = document.getElementById(`egg${id}`);
-            if (targetEl) {
-                targetEl.classList.add('ring-4', 'ring-emerald-400', 'scale-125');
-            }
-
-            showToast(`${currentLang === 'sv' ? 'Skatt Hittad' : 'Treasure Found'}: ${title}`, desc, 'success');
-
-            if (discoveredEggs.size === 4) {
-                setTimeout(() => {
-                    showToast(currentLang === 'sv' ? 'GRATTIS! Alla skatter hittade!' : 'CONGRATULATIONS! All treasures found!', currentLang === 'sv' ? 'Du har utforskat hela toppen av 8848!' : 'You have fully explored the summit of 8848!', 'success');
-                }, 1200);
-            }
-        }
-
-        /* =========================================================
-           4. SUMMIT ASCENT MINIGAME WITH MILESTONE CAMPS
-           ========================================================= */
-        let gameTimer = 0;
-        let gameInterval = null;
-        let gameStarted = false;
-        let bestRecord = localStorage.getItem('8848_best_record') || null;
-
-        let passedCamps = {
-            c1: false,
-            c2: false,
-            c3: false,
-            summit: false
-        };
-
-        if (bestRecord) {
-            document.getElementById('bestRecord').textContent = `${parseFloat(bestRecord).toFixed(1)}s`;
-        }
-
-        function climbStep() {
-            if (currentAltitude >= 8848) return;
-
-            if (!gameStarted) {
-                gameStarted = true;
-                gameTimer = 0;
-                markDailyActivity(null);
-                gameInterval = setInterval(() => {
-                    gameTimer += 0.1;
-                    document.getElementById('gameTimer').textContent = `${gameTimer.toFixed(1)}s`;
-                }, 100);
-            }
-
-            const step = Math.floor(Math.random() * 220) + 280;
-            currentAltitude = Math.min(8848, currentAltitude + step);
-
-            document.getElementById('altitudeDisplay').textContent = `${currentAltitude} m`;
-            const percent = (currentAltitude / 8848) * 100;
-            document.getElementById('altitudeBar').style.width = `${percent}%`;
-
-            const banner = document.getElementById('campStatusText');
-            
-            if (currentAltitude >= 2200 && !passedCamps.c1) {
-                passedCamps.c1 = true;
-                banner.textContent = currentLang === 'sv' ? 'Camp 1 (2,200m) nådd! Fint flyt 🧊' : 'Camp 1 (2,200m) reached! Great momentum 🧊';
-                showToast(currentLang === 'sv' ? 'Camp 1 Passerat!' : 'Camp 1 Cleared!', currentLang === 'sv' ? 'Isfallet avklarat.' : 'Icefall navigated.', 'success');
-            } else if (currentAltitude >= 4400 && !passedCamps.c2) {
-                passedCamps.c2 = true;
-                banner.textContent = currentLang === 'sv' ? 'Camp 2 (4,400m) nådd! Halvvägs ⛺' : 'Camp 2 (4,400m) reached! Halfway ⛺';
-                showToast(currentLang === 'sv' ? 'Camp 2 Nått!' : 'Camp 2 Reached!', currentLang === 'sv' ? 'Vädret håller i sig. Fortsätt!' : 'Weather holds. Keep going!', 'success');
-            } else if (currentAltitude >= 6600 && !passedCamps.c3) {
-                passedCamps.c3 = true;
-                banner.textContent = currentLang === 'sv' ? 'Camp 3 (6,600m) nådd! Dödszonen ⚠️' : 'Camp 3 (6,600m) reached! Death zone ⚠️';
-                showToast(currentLang === 'sv' ? 'Dödszonen (Camp 3)!' : 'Death Zone (Camp 3)!', currentLang === 'sv' ? 'Kämpa på, toppen är nära!' : 'Push through, the summit is near!', 'success');
-            }
-
-            if (currentAltitude >= 8848 && !passedCamps.summit) {
-                passedCamps.summit = true;
-                clearInterval(gameInterval);
-                const finalTime = gameTimer.toFixed(1);
-                expeditionState.bestDailyTime = (!expeditionState.bestDailyTime || parseFloat(finalTime) < parseFloat(expeditionState.bestDailyTime))
-                    ? finalTime
-                    : expeditionState.bestDailyTime;
-                markDailyActivity('q3');
-                banner.textContent = currentLang === 'sv' ? '🏆 TOPPEN NÅDD! (8848m)' : '🏆 SUMMIT REACHED! (8848m)';
-                showToast(currentLang === 'sv' ? 'TOPPEN NÅDD! (8848m)' : 'SUMMIT REACHED! (8848m)', `${currentLang === 'sv' ? 'Tid' : 'Time'}: ${finalTime}s!`, 'success');
-
-                if (!bestRecord || gameTimer < parseFloat(bestRecord)) {
-                    bestRecord = gameTimer;
-                    localStorage.setItem('8848_best_record', bestRecord);
-                    document.getElementById('bestRecord').textContent = `${finalTime}s`;
-                    showToast(currentLang === 'sv' ? 'NYTT REKORD!' : 'NEW RECORD!', `${currentLang === 'sv' ? 'Bästa tid' : 'Best time'}: ${finalTime}s`, 'success');
-                }
-            }
-        }
-
-        function resetGame() {
-            clearInterval(gameInterval);
-            gameStarted = false;
-            currentAltitude = 0;
-            gameTimer = 0;
-            passedCamps = { c1: false, c2: false, c3: false, summit: false };
-            document.getElementById('altitudeDisplay').textContent = '0 m';
-            document.getElementById('altitudeBar').style.width = '0%';
-            document.getElementById('gameTimer').textContent = '0.0s';
-            document.getElementById('campStatusText').textContent = currentLang === 'sv' ? 'Basecamp (0m) – Gör dig redo för avfärd!' : 'Basecamp (0m) – Get ready for departure!';
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space' && activeModalId === 'climbModal' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
-                e.preventDefault();
-                climbStep();
-            }
-        });
-
-        /* =========================================================
-           5. CONTACT FORM HANDLER
-           ========================================================= */
         async function handleContactSubmit(event) {
             event.preventDefault();
             const submitBtn = document.getElementById('submitBtn');
@@ -1433,7 +1557,7 @@
             const payload = {
                 name: document.getElementById('senderName').value,
                 email: document.getElementById('senderEmail').value,
-                subject: 'Message from 8848.nu (v5)',
+                subject: 'Message from 8848.nu (Holodeck)',
                 message: document.getElementById('senderMessage').value
             };
 
@@ -1448,9 +1572,13 @@
 
                 if (response.ok) {
                     formMsg.classList.remove('hidden');
-                    showToast(currentLang === 'sv' ? 'Meddelande Skickat' : 'Message Sent', currentLang === 'sv' ? `Tack ${payload.name}, vi har tagit emot ditt meddelande.` : `Thank you ${payload.name}, your message was delivered.`, 'success');
+                    showToast(
+                        currentLang === 'sv' ? 'Meddelande Skickat' : 'Message Sent',
+                        currentLang === 'sv' ? `Tack ${payload.name}, vi har tagit emot ditt meddelande.` : `Thank you ${payload.name}, your message was delivered.`,
+                        'success'
+                    );
                     document.getElementById('contactForm').reset();
-                    setTimeout(() => closeModal('contactModal'), 2500);
+                    setTimeout(() => closeModal('contactModal'), 2200);
                 } else {
                     errorText.textContent = result.error || (currentLang === 'sv' ? 'Kunde inte skicka meddelande.' : 'Could not send message.');
                     errorMsg.classList.remove('hidden');
@@ -1465,37 +1593,40 @@
         }
 
         /* =========================================================
-           6. TOAST NOTIFICATION SYSTEM
+           8. TOAST NOTIFICATIONS
            ========================================================= */
         function showToast(title, text = '', type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl glass-panel border border-slate-700 shadow-xl transition-all duration-300 transform translate-y-4 opacity-0 max-w-sm`;
+            toast.className = 'pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl glass-panel border border-slate-700 shadow-xl transition-all duration-300 transform translate-y-4 opacity-0 max-w-xs sm:max-w-sm';
 
-            let iconClass = 'fa-circle-info text-sky-400';
-            if (type === 'success') iconClass = 'fa-trophy text-amber-400';
-
+            const iconClass = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-sky-400';
             toast.innerHTML = `
-                <i class="fa-solid ${iconClass} text-xl mt-0.5"></i>
+                <i class="fa-solid ${iconClass} text-lg mt-0.5"></i>
                 <div>
-                    <div class="text-sm font-bold text-white">${title}</div>
-                    ${text ? `<div class="text-xs text-slate-300 mt-0.5">${text}</div>` : ''}
+                    <div class="text-xs sm:text-sm font-bold text-white">${title}</div>
+                    ${text ? `<div class="text-[11px] text-slate-300 mt-0.5">${text}</div>` : ''}
                 </div>
             `;
 
             container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.classList.remove('translate-y-4', 'opacity-0');
-            }, 50);
-
+            setTimeout(() => toast.classList.remove('translate-y-4', 'opacity-0'), 40);
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 4000);
+            }, 3500);
         }
 
-        setLanguage(currentLang);
+        /* =========================================================
+           9. INITIALIZATION
+           ========================================================= */
+        window.addEventListener('load', () => {
+            setThemeMode('auto', false);
+            setProjectionMode('wireframe');
+            setLanguage(currentLang);
+            syncTelemetry();
+            renderHolodeck();
+        });
     </script>
 </body>
 </html>
